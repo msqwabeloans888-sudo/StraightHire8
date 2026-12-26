@@ -17,7 +17,7 @@ def page(path, title, body, desc="Find jobs and apply yourself. Free, no login."
 <link rel="stylesheet" href="/style.css">{head}</head><body>
 <header><a class="logo" href="/"><img src="/logo.png" alt="Funi Spani" width="720" height="263"></a><nav><a href="/">Home</a><a href="/tools/">Free tools</a><a href="/safety/">Stay safe</a></nav></header>
 <main>{body}</main>
-<aside class="ads left" aria-label="Advertisements"><a class="ad" href="https://wa.me/27672840981" target="_blank" rel="sponsored noopener" aria-label="Munchie-Munchie puppet show on WhatsApp"><img src="/ad-puppet.jpg" alt="Munchie-Munchie puppet show"></a><a class="ad" href="https://wa.me/27834646989" target="_blank" rel="sponsored noopener" aria-label="XD Easy on WhatsApp"><img src="/ad-xdeasy.jpg" alt="XD Easy sales and marketing"></a><a class="ad" href="https://wa.me/27849876840" target="_blank" rel="sponsored noopener" aria-label="Cover King on WhatsApp"><img src="/ad-coverking.jpg" alt="Cover King custom seat covers"></a></aside>
+<aside class="ads left" aria-label="Advertisements"><a class="ad" href="https://wa.me/27672840981" target="_blank" rel="sponsored noopener" aria-label="Munchie-Munchie puppet show on WhatsApp"><img src="/ad-puppet.jpg" alt="Munchie-Munchie puppet show"></a><a class="ad" href="https://wa.me/27834646989" target="_blank" rel="sponsored noopener" aria-label="XD Easy on WhatsApp"><img src="/ad-xdeasy.jpg" alt="XD Easy sales and marketing"></a><a class="ad" href="https://www.coverking.co.za" target="_blank" rel="sponsored noopener" aria-label="Cover King website"><img src="/ad-coverking.jpg" alt="Cover King custom seat covers"></a></aside>
 <aside class="ads right" aria-label="Advertisement"><a class="ad" id="slides" href="https://www.beyondstars.co.za" target="_blank" rel="sponsored noopener" aria-label="Beyond Stars wedding photography"><img src="/ad-slide1.jpg" alt="Beyond Stars wedding special" class="on"><img src="/ad-slide2.jpg" alt="Beyond Stars wedding special"><img src="/ad-slide3.jpg" alt="Beyond Stars wedding special"></a></aside>
 <script src="/ads.js"></script>
 <footer>Applying is free. Never pay anyone for a job.<br><br>© 2026 funispani<br>Made in Ekurhuleni, South Africa</footer></body></html>"""
@@ -132,8 +132,9 @@ def main():
         tag = '<em>SAMPLE</em> ' if j["sample"] else ""
         items += f'<li data-p="{e(j["province"])}" data-c="{j["closes"]}">{tag}<a href="/jobs/{j["slug"]}/">{e(j["title"])}</a><br>{e(j["company"])} · {e(j["location"])} · closes {j["closes"]}</li>'
     options = "".join(f"<option>{e(p)}</option>" for p in sorted({j["province"] for j in jobs}))
-    page("index.html", "Funi Spani | Find a job and apply yourself", f"""<div class="hero"><h1>Find a job. Apply yourself.</h1>
+    page("index.html", "Funi Spani | Find a job and apply yourself", f"""<div id="banner" data-slides><div class="hero on"><h1>Find a job. Apply yourself.</h1>
 <p>No recruiter, no login, no fees.</p></div>
+<a class="bn" href="https://www.beyondstars.co.za" target="_blank" rel="sponsored noopener"><img src="/bn-wedding.jpg" alt="Beyond Stars wedding photography"></a><a class="bn" href="https://wa.me/27834646989" target="_blank" rel="sponsored noopener"><img src="/bn-xdeasy.jpg" alt="XD Easy on WhatsApp"></a><a class="bn" href="https://wa.me/27672840981" target="_blank" rel="sponsored noopener"><img src="/bn-puppet.jpg" alt="Munchie-Munchie puppet show on WhatsApp"></a><a class="bn ck" href="https://www.coverking.co.za" target="_blank" rel="sponsored noopener"><img src="/ad-coverking.jpg" alt="Cover King custom seat covers"></a></div>
 <input id="q" type="search" placeholder="Search job or town" aria-label="Search jobs">
 <select id="p" aria-label="Province"><option value="">All provinces</option>{options}</select>
 <ul id="list">{items}</ul><p id="none" hidden>No jobs match. Try another word.</p><script src="/search.js"></script>""")

@@ -19,7 +19,7 @@ def page(path, title, body, desc="Find jobs and apply yourself. Free, no login."
 <main>{body}</main>
 <aside class="ads left" aria-label="Advertisements"><div class="ad">Ad</div><div class="ad">Ad</div><div class="ad">Ad</div></aside>
 <aside class="ads right" aria-label="Advertisement"><div class="ad tall">Ad</div></aside>
-<footer>Applying is free. Never pay anyone for a job.</footer></body></html>"""
+<footer>Applying is free. Never pay anyone for a job.<br><br>© 2026 funispani<br>Made in Ekurhuleni, South Africa</footer></body></html>"""
     target = OUT / path
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(doc, encoding="utf-8")
@@ -101,7 +101,12 @@ def tool_pages():
         preview = '<div id="doc"></div>' if key == "docx" else ""
         scripts = "".join(f'<script src="{CDN}{x}"></script>' for x in libs.split())
         page(f"tools/{slug}/index.html", f"{name} | Funi Spani", f'''<div data-tool="{key}" class="center noprint"><p><a href="/tools/">&larr; All tools</a></p><h1>{name}</h1><p>{info} Your file stays on your device.</p>
-<input id="file" type="file" accept="{accept}" aria-label="Choose file"{many}><button class="btn" id="go" type="button">Convert</button><p id="msg" role="status"></p><div id="out"></div></div>{preview}
+<div id="drop"><svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a5 5 0 0 1-.5-10A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9M12 20v-9m-4 4 4-4 4 4"/></svg>
+<h2>Select your file to convert</h2><p>or drop your file here.</p>
+<div class="split"><button type="button" class="btn" id="pick">Select File</button><details id="more"><summary class="btn" aria-label="More ways to add a file">&#9662;</summary>
+<div class="menu"><button type="button" id="local">From my device</button><button type="button" id="url">By URL</button></div></details></div>
+<p id="name"></p></div>
+<input id="file" type="file" accept="{accept}" hidden{many}><button class="btn" id="go" type="button" hidden>Convert</button><p id="msg" role="status"></p><div id="out"></div></div>{preview}
 {scripts}<script src="/tools.js"></script>''', info)
     page("tools/index.html", "Free tools | Funi Spani", f'<div class="center"><h1>Free tools</h1><a class="btn tool" href="/cv/">Make a CV</a>{cards}</div>')
 

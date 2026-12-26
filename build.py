@@ -43,27 +43,13 @@ def load():
     return sorted(jobs, key=lambda j: j["closes"])
 
 def apply_box(j, mail, subject, message, z83):
-    data = json.dumps({"to": j["email"], "subject": subject, "message": message}).replace("<", "\\u003c")
     need = 'your CV and a completed, signed <a href="https://www.gov.za/documents">Z83 form</a>' if z83 else "your CV"
-    small = 'style="padding:10px;margin-bottom:8px"'
+    gmail = f'https://mail.google.com/mail/?view=cm&fs=1&to={quote(j["email"])}&su={quote(subject)}&body={quote(message)}'
     return f"""<div id="apply">
-<a class="btn" id="go" href="{e(mail)}">Apply</a>
-<div id="help">
-<p><b>Your email opens with the address, subject and message filled in.</b> Attach {need}, then press Send.</p>
-<p>Email did not open? Copy these into your email app. If you opened this page from WhatsApp or Facebook, try opening it in Chrome or Safari.</p>
-<p>To: <b>{e(j["email"])}</b><br>Subject: <b>{e(subject)}</b></p>
-<button type="button" class="btn" data-copy="to" {small}>Copy email address</button>
-<button type="button" class="btn" data-copy="subject" {small}>Copy subject</button>
-<button type="button" class="btn" data-copy="message" {small}>Copy message</button>
-</div></div>
-<script>(function(){{
-const d={data},go=document.getElementById("go"),help=document.getElementById("help");
-help.hidden=true;go.addEventListener("click",()=>{{help.hidden=false}});
-for(const b of help.querySelectorAll("[data-copy]"))b.addEventListener("click",async()=>{{
-const k=b.dataset.copy;
-try{{await navigator.clipboard.writeText(d[k]);b.textContent="Copied"}}catch(x){{prompt("Press and hold to copy",d[k])}}
-}});
-}})();</script>"""
+<a class="btn" href="{e(mail)}">Apply</a>
+<p><b>Your email opens with everything filled in.</b> Attach {need}, then press Send.</p>
+<p>Nothing opened? <a href="{e(gmail)}" target="_blank" rel="noopener">Apply with Gmail</a>, or email <b>{e(j["email"])}</b> with the subject <b>{e(subject)}</b>.</p>
+</div>"""
 
 def job_page(j):
     ref = f' (Ref: {j["reference"]})' if j["reference"] else ""

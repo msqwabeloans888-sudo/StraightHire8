@@ -15,7 +15,7 @@ def page(path, title, body, desc="Find jobs and apply yourself. Free, no login."
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}">
 <link rel="stylesheet" href="/style.css">{head}</head><body>
-<header><a class="logo" href="/"><img src="/logo.png" alt="Funi Spani" width="720" height="263"></a><nav><a href="/tools/">Free tools</a><a href="/safety/">Stay safe</a></nav></header>
+<header><a class="logo" href="/"><img src="/logo.png" alt="Funi Spani" width="720" height="263"></a><nav><a href="/">Home</a><a href="/tools/">Free tools</a><a href="/safety/">Stay safe</a></nav></header>
 <main>{body}</main>
 <aside class="ads left" aria-label="Advertisements"><div class="ad">Ad</div><div class="ad">Ad</div><div class="ad">Ad</div></aside>
 <aside class="ads right" aria-label="Advertisement"><div class="ad tall">Ad</div></aside>
@@ -93,7 +93,7 @@ TOOLS = [("jpg-to-pdf", "jpg", "JPG to PDF", "Turn photos of your documents into
          ("pdf-to-docx", "pdf", "PDF to Word", "Copies the text into a Word file. Layout and pictures are not kept, and scans will not work.", ".pdf", "pdf.js/3.11.174/pdf.min.js jszip/3.10.1/jszip.min.js"),
          ("docx-to-pdf", "docx", "Word to PDF", "For .docx files. The layout may differ from Word, so check the preview.", ".docx", "mammoth/1.8.0/mammoth.browser.min.js")]
 
-PHOTO = """<div class="center"><p><a href="/tools/">&larr; All tools</a></p><h1>Photo editor</h1><p>Edit a photo and add your logo. Nothing is uploaded to us.</p>
+PHOTO = """<div class="center"><p><a href="/">&larr; Back home</a> &nbsp;·&nbsp; <a href="/tools/">All tools</a></p><h1>Photo editor</h1><p>Edit a photo and add your logo. Nothing is uploaded to us.</p>
 <div id="drop"><h2>Select your photo</h2><p>or drop it here.</p><button type="button" class="btn" id="pick">Select Photo</button></div>
 <input type="file" id="file" accept="image/*" hidden><input type="file" id="logofile" accept="image/*" hidden>
 <div id="edit" hidden><canvas id="view"></canvas>
@@ -111,7 +111,7 @@ def tool_pages():
         many = " multiple" if key == "jpg" else ""
         preview = '<div id="doc"></div>' if key == "docx" else ""
         scripts = "".join(f'<script src="{CDN}{x}"></script>' for x in libs.split())
-        page(f"tools/{slug}/index.html", f"{name} | Funi Spani", f'''<div data-tool="{key}" class="center noprint"><p><a href="/tools/">&larr; All tools</a></p><h1>{name}</h1><p>{info} Your file stays on your device.</p>
+        page(f"tools/{slug}/index.html", f"{name} | Funi Spani", f'''<div data-tool="{key}" class="center noprint"><p><a href="/">&larr; Back home</a> &nbsp;·&nbsp; <a href="/tools/">All tools</a></p><h1>{name}</h1><p>{info} Your file stays on your device.</p>
 <div id="drop"><svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a5 5 0 0 1-.5-10A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9M12 20v-9m-4 4 4-4 4 4"/></svg>
 <h2>Select your file to convert</h2><p>or drop your file here.</p>
 <div class="split"><button type="button" class="btn" id="pick">Select File</button><details id="more"><summary class="btn" aria-label="More ways to add a file">&#9662;</summary>
@@ -119,7 +119,7 @@ def tool_pages():
 <p id="name"></p></div>
 <input id="file" type="file" accept="{accept}" hidden{many}><button class="btn" id="go" type="button" hidden>Convert</button><p id="msg" role="status"></p><div id="out"></div></div>{preview}
 {scripts}<script src="/tools.js"></script>''', info)
-    page("tools/index.html", "Free tools | Funi Spani", f'<div class="center"><h1>Free tools</h1><a class="btn tool" href="/tools/photo-editor/">Photo editor</a>{cards}</div>')
+    page("tools/index.html", "Free tools | Funi Spani", f'<div class="center"><p><a href="/">&larr; Back home</a></p><h1>Free tools</h1><a class="btn tool" href="/tools/photo-editor/">Photo editor</a>{cards}</div>')
 
 def main():
     shutil.rmtree(OUT, ignore_errors=True)
@@ -136,7 +136,7 @@ def main():
 <input id="q" type="search" placeholder="Search job or town" aria-label="Search jobs">
 <select id="p" aria-label="Province"><option value="">All provinces</option>{options}</select>
 <ul id="list">{items}</ul><p id="none" hidden>No jobs match. Try another word.</p><script src="/search.js"></script>""")
-    page("safety/index.html", "Stay safe | Funi Spani", """<div class="center"><h1>Stay safe</h1>
+    page("safety/index.html", "Stay safe | Funi Spani", """<div class="center"><p><a href="/">&larr; Back home</a></p><h1>Stay safe</h1>
 <img src="/safety.jpg" width="720" height="480" alt="Cartoon of a masked thief with a laptop holding a bank card" style="display:block;width:100%;max-width:420px;height:auto;margin:0 auto 16px;border-radius:14px"><ul>
 <li>Never pay to apply, to be interviewed or to get a job.</li>
 <li>Check the advert on the employer's own website.</li>

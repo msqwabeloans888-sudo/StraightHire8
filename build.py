@@ -58,7 +58,7 @@ def load():
                     if not j[k]: raise ValueError(f"missing {k}")
                 if not re.fullmatch(r"[^@\s?&]+@[^@\s?&]+\.[^@\s?&]+", j["email"]): raise ValueError("bad email")
                 j["sample"] = j["sample"].lower() == "yes"
-                if not j["sample"] and not j["source"].startswith("https://"): raise ValueError("source must be an https link to the advert")
+                if not j["sample"] and j["source"] != "direct" and not j["source"].startswith("https://"): raise ValueError("source must be an https link to the advert")
                 closes = dt.date.fromisoformat(j["closes"]); dt.date.fromisoformat(j["posted"])
             except (ValueError, KeyError) as err:
                 print(f"Skipped row {n}: {err}"); continue
@@ -95,7 +95,7 @@ if(app){{a.href=app;a.removeAttribute("target")}}
 
 def job_page(j):
     ref = f' (Ref: {j["reference"]})' if j["reference"] else ""
-    subject = f'Application: {j["title"]}{ref}'
+    subject = j.get("subject") or f'Application: {j["title"]}{ref}'
     z83 = j.get("z83", "").lower() == "yes"
     attached = "My completed Z83 form and CV are attached" if z83 else "My CV is attached"
     time = j.get("closes_time") or "23:59"

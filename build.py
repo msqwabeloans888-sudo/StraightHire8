@@ -15,7 +15,7 @@ def page(path, title, body, desc="Find jobs and apply yourself. Free, no login."
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}">
 <link rel="stylesheet" href="/style.css">{head}</head><body>
-<header><a class="logo" href="/">Funi Spani</a><nav><a href="/cv/">Make a CV</a><a href="/safety/">Stay safe</a></nav></header>
+<header><a class="logo" href="/"><img src="/logo.png" alt="Funi Spani" width="720" height="263"></a><nav><a href="/cv/">Make a CV</a><a href="/safety/">Stay safe</a></nav></header>
 <main>{body}</main>
 <aside class="ads left" aria-label="Advertisements"><div class="ad">Ad</div><div class="ad">Ad</div><div class="ad">Ad</div></aside>
 <aside class="ads right" aria-label="Advertisement"><div class="ad tall">Ad</div></aside>

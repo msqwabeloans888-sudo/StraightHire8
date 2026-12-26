@@ -15,7 +15,7 @@ def page(path, title, body, desc="Find jobs and apply yourself. Free, no login."
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}">
 <link rel="stylesheet" href="/style.css">{head}</head><body>
-<header><a class="logo" href="/"><img src="/logo.png" alt="Funi Spani" width="720" height="263"></a><nav><a href="/cv/">Make a CV</a><a href="/safety/">Stay safe</a></nav></header>
+<header><a class="logo" href="/"><img src="/logo.png" alt="Funi Spani" width="720" height="263"></a><nav><a href="/tools/">Free tools</a><a href="/safety/">Stay safe</a></nav></header>
 <main>{body}</main>
 <aside class="ads left" aria-label="Advertisements"><div class="ad">Ad</div><div class="ad">Ad</div><div class="ad">Ad</div></aside>
 <aside class="ads right" aria-label="Advertisement"><div class="ad tall">Ad</div></aside>
@@ -88,6 +88,23 @@ def job_page(j):
 <script>if(new Date()>new Date("{j["closes"]}T{time}:00+02:00"))document.getElementById("apply").textContent="This job has closed."</script>"""
     page(f'jobs/{j["slug"]}/index.html', f'{j["title"]} in {j["location"]} | Funi Spani', body, f'{j["title"]} at {j["company"]}. Closes {j["closes"]}.', head)
 
+CDN = "https://cdnjs.cloudflare.com/ajax/libs/"
+TOOLS = [("jpg-to-pdf", "jpg", "JPG to PDF", "Turn photos of your documents into one PDF.", ".jpg,.jpeg,.png", "pdf-lib/1.17.1/pdf-lib.min.js"),
+         ("pdf-to-docx", "pdf", "PDF to Word", "Copies the text into a Word file. Layout and pictures are not kept, and scans will not work.", ".pdf", "pdf.js/3.11.174/pdf.min.js jszip/3.10.1/jszip.min.js"),
+         ("docx-to-pdf", "docx", "Word to PDF", "For .docx files. The layout may differ from Word, so check the preview.", ".docx", "mammoth/1.8.0/mammoth.browser.min.js")]
+
+def tool_pages():
+    cards = ""
+    for slug, key, name, info, accept, libs in TOOLS:
+        cards += f'<a class="btn tool" href="/tools/{slug}/">{name}</a>'
+        many = " multiple" if key == "jpg" else ""
+        preview = '<div id="doc"></div>' if key == "docx" else ""
+        scripts = "".join(f'<script src="{CDN}{x}"></script>' for x in libs.split())
+        page(f"tools/{slug}/index.html", f"{name} | Funi Spani", f'''<div data-tool="{key}" class="center noprint"><p><a href="/tools/">&larr; All tools</a></p><h1>{name}</h1><p>{info} Your file stays on your device.</p>
+<input id="file" type="file" accept="{accept}" aria-label="Choose file"{many}><button class="btn" id="go" type="button">Convert</button><p id="msg" role="status"></p><div id="out"></div></div>{preview}
+{scripts}<script src="/tools.js"></script>''', info)
+    page("tools/index.html", "Free tools | Funi Spani", f'<div class="center"><h1>Free tools</h1><a class="btn tool" href="/cv/">Make a CV</a>{cards}</div>')
+
 def main():
     shutil.rmtree(OUT, ignore_errors=True)
     shutil.copytree(ROOT / "static", OUT)
@@ -110,7 +127,8 @@ def main():
 <li>Check the advert on the employer's own website.</li>
 <li>Do not send bank details or your PIN with a CV.</li></ul>
 <h2>Your privacy</h2><p>The CV maker runs on your phone or computer. We do not receive or store your CV. Applications go from your email straight to the employer.</p></div>""")
-    urls = ["/", "/cv/", "/safety/"] + [f'/jobs/{j["slug"]}/' for j in jobs if not j["sample"]]
+    tool_pages()
+    urls = ["/", "/cv/", "/safety/", "/tools/"] + [f"/tools/{t[0]}/" for t in TOOLS] + [f'/jobs/{j["slug"]}/' for j in jobs if not j["sample"]]
     (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{SITE}{u}</loc></url>" for u in urls) + "</urlset>")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
     page("404.html", "Not found | Funi Spani", '<h1>That job may have closed</h1><p><a href="/">See open jobs</a></p>')

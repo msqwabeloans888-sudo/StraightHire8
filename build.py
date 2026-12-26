@@ -42,13 +42,48 @@ def load():
             seen.add(slug); j["slug"] = slug; jobs.append(j)
     return sorted(jobs, key=lambda j: j["closes"])
 
+def apply_box(j, mail, subject, message, z83):
+    data = json.dumps({"to": j["email"], "subject": subject, "message": message}).replace("<", "\\u003c")
+    need = 'your CV and a completed, signed <a href="https://www.gov.za/documents">Z83 form</a>' if z83 else "your CV"
+    small = 'style="padding:10px;margin-bottom:8px"'
+    return f"""<div id="apply">
+<label>Your name<input id="myname" autocomplete="name"></label>
+<label>Your phone number<input id="myphone" type="tel" autocomplete="tel"></label>
+<a class="btn" id="go" href="{e(mail)}">Apply</a>
+<div id="help">
+<p><b>Your email opens with the address, subject and message filled in.</b> Attach {need}, then press Send.</p>
+<p>Email did not open? Copy these into your email app. If you opened this page from WhatsApp or Facebook, try opening it in Chrome or Safari.</p>
+<p>To: <b>{e(j["email"])}</b><br>Subject: <b>{e(subject)}</b></p>
+<button type="button" class="btn" data-copy="to" {small}>Copy email address</button>
+<button type="button" class="btn" data-copy="subject" {small}>Copy subject</button>
+<button type="button" class="btn" data-copy="message" {small}>Copy message</button>
+</div></div>
+<script>(function(){{
+const d={data},$=id=>document.getElementById(id),go=$("go"),help=$("help"),n=$("myname"),t=$("myphone");
+let text=d.message;
+function get(k){{try{{return localStorage.getItem(k)||""}}catch(x){{return ""}}}}
+function fill(){{
+const sign=[n.value.trim(),t.value.trim()].filter(Boolean).join("\\r\\n");
+text=d.message+sign;
+go.href="mailto:"+encodeURIComponent(d.to).replace("%40","@")+"?subject="+encodeURIComponent(d.subject)+"&body="+encodeURIComponent(text);
+try{{localStorage.setItem("myname",n.value);localStorage.setItem("myphone",t.value)}}catch(x){{}}
+}}
+n.value=get("myname");t.value=get("myphone");fill();
+n.addEventListener("input",fill);t.addEventListener("input",fill);
+help.hidden=true;go.addEventListener("click",()=>{{help.hidden=false}});
+for(const b of help.querySelectorAll("[data-copy]"))b.addEventListener("click",async()=>{{
+const k=b.dataset.copy;
+try{{await navigator.clipboard.writeText(k==="message"?text:d[k]);b.textContent="Copied"}}catch(x){{prompt("Press and hold to copy",k==="message"?text:d[k])}}
+}});
+}})();</script>"""
+
 def job_page(j):
     ref = f' (Ref: {j["reference"]})' if j["reference"] else ""
     subject = f'Application: {j["title"]}{ref}'
     z83 = j.get("z83", "").lower() == "yes"
     attached = "My completed Z83 form and CV are attached" if z83 else "My CV is attached"
     time = j.get("closes_time") or "23:59"
-    message = f'Good day,\n\nI am applying for the {j["title"]} position{ref}. {attached}.\n\nKind regards,\n'
+    message = f'Good day,\r\n\r\nI am applying for the {j["title"]} position{ref}. {attached}.\r\n\r\nKind regards,\r\n'
     mail = f'mailto:{quote(j["email"], safe="@")}?subject={quote(subject)}&body={quote(message)}'
     head, notice = "", ""
     if j["sample"]:
@@ -62,9 +97,9 @@ def job_page(j):
         head = '<script type="application/ld+json">' + json.dumps(data).replace("<", "\\u003c") + "</script>"
     source = f'<p><a href="{e(j["source"])}" rel="nofollow noopener">Read the original advert</a></p>' if j["source"].startswith("https://") else ""
     top = '<p style="text-align:center;margin-top:28px"><a href="#top" class="btn" style="display:inline-block;width:auto;padding:10px 22px">&#8593; Back to top</a></p>' if len(j["description"]) > 900 else ""
+    apply = apply_box(j, mail, subject, message, z83)
     body = f"""{notice}<h1>{e(j["title"])}</h1><p><b>{e(j["company"])}</b><br>{e(j["location"])}, {e(j["province"])}<br>Closes {e(j["closes"])}{" at " + e(j["closes_time"]) if j.get("closes_time") else ""}{e(ref)}</p>
-<details id="apply"><summary class="btn" style="margin-bottom:12px">Apply</summary><a class="btn" href="{e(mail)}">Apply by email</a>
-<p>{'<b>Attach a completed, signed <a href="https://www.gov.za/documents">Z83 form</a> and your CV</b> before you send.' if z83 else "Attach your CV before you send."} No email app? Send it to <b>{e(j["email"])}</b> with the subject <b>{e(subject)}</b></p></details>
+{apply}
 <p class="pre">{e(j["description"])}</p>{source}
 {top}
 <script>if(new Date()>new Date("{j["closes"]}T{time}:00+02:00"))document.getElementById("apply").textContent="This job has closed."</script>"""

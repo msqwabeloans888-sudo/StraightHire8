@@ -51,7 +51,7 @@ def load():
     return sorted(jobs, key=lambda j: j["closes"])
 
 # Paste your reCAPTCHA v2 "I'm not a robot" SITE key between the quotes. Never put the secret key here.
-RECAPTCHA_SITE_KEY = ""
+RECAPTCHA_SITE_KEY = "6LfpzFEuAAAAAPYtj8ZApPZZm2B9j_E3ejXKbZIu"
 CAPTCHA = f'<script src="/captcha.js" data-key="{e(RECAPTCHA_SITE_KEY)}"></script>' if RECAPTCHA_SITE_KEY else ""
 
 def apply_box(j, mail, subject, message, z83):

@@ -47,8 +47,6 @@ def apply_box(j, mail, subject, message, z83):
     need = 'your CV and a completed, signed <a href="https://www.gov.za/documents">Z83 form</a>' if z83 else "your CV"
     small = 'style="padding:10px;margin-bottom:8px"'
     return f"""<div id="apply">
-<label>Your name<input id="myname" autocomplete="name"></label>
-<label>Your phone number<input id="myphone" type="tel" autocomplete="tel"></label>
 <a class="btn" id="go" href="{e(mail)}">Apply</a>
 <div id="help">
 <p><b>Your email opens with the address, subject and message filled in.</b> Attach {need}, then press Send.</p>
@@ -59,21 +57,11 @@ def apply_box(j, mail, subject, message, z83):
 <button type="button" class="btn" data-copy="message" {small}>Copy message</button>
 </div></div>
 <script>(function(){{
-const d={data},$=id=>document.getElementById(id),go=$("go"),help=$("help"),n=$("myname"),t=$("myphone");
-let text=d.message;
-function get(k){{try{{return localStorage.getItem(k)||""}}catch(x){{return ""}}}}
-function fill(){{
-const sign=[n.value.trim(),t.value.trim()].filter(Boolean).join("\\r\\n");
-text=d.message+sign;
-go.href="mailto:"+encodeURIComponent(d.to).replace("%40","@")+"?subject="+encodeURIComponent(d.subject)+"&body="+encodeURIComponent(text);
-try{{localStorage.setItem("myname",n.value);localStorage.setItem("myphone",t.value)}}catch(x){{}}
-}}
-n.value=get("myname");t.value=get("myphone");fill();
-n.addEventListener("input",fill);t.addEventListener("input",fill);
+const d={data},go=document.getElementById("go"),help=document.getElementById("help");
 help.hidden=true;go.addEventListener("click",()=>{{help.hidden=false}});
 for(const b of help.querySelectorAll("[data-copy]"))b.addEventListener("click",async()=>{{
 const k=b.dataset.copy;
-try{{await navigator.clipboard.writeText(k==="message"?text:d[k]);b.textContent="Copied"}}catch(x){{prompt("Press and hold to copy",k==="message"?text:d[k])}}
+try{{await navigator.clipboard.writeText(d[k]);b.textContent="Copied"}}catch(x){{prompt("Press and hold to copy",d[k])}}
 }});
 }})();</script>"""
 

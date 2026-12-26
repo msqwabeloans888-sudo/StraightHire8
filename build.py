@@ -40,14 +40,10 @@ def page(path, title, body, desc="Find jobs and apply yourself. Free, no login."
 <aside class="ads right" aria-label="Advertisement"><a class="ad" id="slides" href="https://www.beyondstars.co.za" target="_blank" rel="sponsored noopener" aria-label="Beyond Stars wedding photography"><img src="/ad-slide1.jpg" alt="Beyond Stars wedding special" class="on"><img src="/ad-slide2.jpg" alt="Beyond Stars wedding special"><img src="/ad-slide3.jpg" alt="Beyond Stars wedding special"></a></aside>
 <script src="/ads.js"></script>
 <footer>Applying is free. Never pay anyone for a job.<br><br><a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy policy</a> · <a href="/terms/">Terms of service</a><br><br>© 2026 funispani<br>Made in Ekurhuleni, South Africa</footer>
-<dialog id="review" aria-labelledby="rtitle"><button type="button" class="x" aria-label="Close">&times;</button><h2 id="rtitle">Rate us</h2>
-<a class="btn" id="greview" href="{e(GOOGLE_REVIEW_URL)}" target="_blank" rel="noopener">Review us on Google</a>
-<p style="text-align:center">Or send us a private message:</p>
-<form data-to="{e(CONTACT_EMAIL)}"><div class="stars"><input type="radio" name="rating" id="s5" value="5" required><label for="s5" title="5 out of 5">&#9733;<span>5 stars</span></label><input type="radio" name="rating" id="s4" value="4" required><label for="s4" title="4 out of 5">&#9733;<span>4 stars</span></label><input type="radio" name="rating" id="s3" value="3" required><label for="s3" title="3 out of 5">&#9733;<span>3 stars</span></label><input type="radio" name="rating" id="s2" value="2" required><label for="s2" title="2 out of 5">&#9733;<span>2 stars</span></label><input type="radio" name="rating" id="s1" value="1" required><label for="s1" title="1 out of 5">&#9733;<span>1 stars</span></label></div>
-<label for="rname">Name (optional)</label><input id="rname" name="name" maxlength="60">
-<label for="rtext">Your review</label><textarea id="rtext" name="review" rows="4" maxlength="1000" required></textarea>
-<input type="text" name="_honey" tabindex="-1" autocomplete="off" hidden><button type="submit" class="btn">Send review</button></form>
-<p id="rmsg" role="status"></p></dialog><script src="/rate.js"></script></body></html>"""
+<dialog id="review" aria-labelledby="rtitle"><button type="button" class="x" aria-label="Close">&times;</button>
+<p class="five" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</p><h2 id="rtitle">Rate us on Google</h2>
+<a class="btn" id="greview" href="{e(GOOGLE_REVIEW_URL)}" target="_blank" rel="noopener">Continue to Google</a>
+<p class="small">You’ll be redirected to Google in a new window to write your review. Funi Spani stays open.</p></dialog><script src="/rate.js"></script></body></html>"""
     target = OUT / path
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(doc, encoding="utf-8")
@@ -182,7 +178,6 @@ def info_pages():
 <h2>Job applications</h2><p>Applications go from your own email to the employer. We do not receive them. The employer decides how your information is used.</p>
 <h2>Free tools</h2><p>Your files are processed on your own device and are not uploaded to us. The tools download software from cdnjs and jsDelivr, which can see your IP address. If you add a file by URL, your browser contacts that website.</p>
 <h2>Adverts and links</h2><p>Adverts and links open other websites, Gmail or WhatsApp. Their own privacy policies apply. If we add an advertising service that uses cookies, we will update this page first.</p>
-<h2>Reviews</h2><p>If you send a review, your rating, name and comment are emailed to us through FormSubmit (formsubmit.co). Do not include ID numbers or other sensitive details.</p>
 <h2>If you contact us</h2><p>We use your message and contact details only to reply and deal with your request.</p>
 <h2>Your rights</h2><p>Under the Protection of Personal Information Act (POPIA) you may ask what information we hold about you, and ask us to correct or delete it. Use our <a href="/contact/">contact page</a>. You may also complain to the <a href="https://inforegulator.org.za/complaints/">Information Regulator</a>.</p>""")
     add("terms", "Terms of service", "The rules for using Funi Spani.", """

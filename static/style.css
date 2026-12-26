@@ -1,0 +1,19 @@
+:root{--green:#0b5d41;--dark:#08402d;--gold:#ffc94a;--ink:#14211b;--mute:#5b6b63;--line:#e2e7e3;--bg:#f4f6f3}
+*{box-sizing:border-box}body{margin:0;font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:var(--dark);padding:14px max(16px,calc((100% - 760px)/2))}
+header a{color:#fff;text-decoration:none}.logo{font-weight:800;font-size:1.35rem}.logo::after{content:".";color:var(--gold)}
+nav a{margin-left:8px;font-size:.92rem;border:1px solid #ffffff55;border-radius:99px;padding:6px 12px;display:inline-block}
+main,footer{max-width:792px;margin:auto;padding:20px 16px}a{color:var(--green)}
+h1{font-size:clamp(1.7rem,6vw,2.4rem);line-height:1.15;margin:.2em 0 .4em}h2{font-size:1.15rem;margin-top:1.6em}
+.hero{background:linear-gradient(135deg,var(--green),var(--dark));color:#fff;border-radius:18px;padding:28px 22px;margin-bottom:18px}.hero p{margin:0;color:#dcefe6}
+input,select,textarea{display:block;width:100%;font:inherit;color:inherit;background:#fff;padding:13px 14px;margin:6px 0 12px;border:1px solid var(--line);border-radius:12px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}label{font-weight:600;font-size:.95rem}label input,label textarea{font-weight:400}
+#list{list-style:none;padding:0}#list li{position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px;color:var(--mute);box-shadow:0 1px 3px #0000000a}
+#list li:hover{border-color:var(--green)}#list a{display:block;font-weight:700;font-size:1.12rem;color:var(--ink);text-decoration:none}#list a::after{content:"";position:absolute;inset:0}
+.btn{display:block;width:100%;text-align:center;background:var(--green);color:#fff;border:0;border-radius:12px;padding:15px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+.warn,em{background:#fff0c2;border-radius:6px;padding:2px 8px;font-size:.8rem;font-style:normal;font-weight:700;color:#6b4e00}
+.pre{white-space:pre-wrap;overflow-wrap:anywhere}#apply{margin-top:24px}#apply p{color:var(--mute);font-size:.92rem;overflow-wrap:anywhere}
+#cv:not(:empty){background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}
+footer{font-size:.9rem;color:var(--mute);text-align:center}[hidden]{display:none!important}
+@media print{header,footer,.noprint{display:none}body{background:#fff}main{padding:0}#cv:not(:empty){border:0;padding:0}}
+#list a+br{display:none}

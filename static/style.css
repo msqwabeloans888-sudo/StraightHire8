@@ -57,3 +57,8 @@ footer{font-size:.9rem;color:var(--mute);text-align:center}[hidden]{display:none
 #review h2{margin:0 0 8px;text-align:center}#review .x{position:absolute;right:10px;top:8px;border:0;background:none;font-size:1.8rem;cursor:pointer}
 .five{text-align:center;color:#ffb21f;font-size:2rem;margin:14px 0 0}#review .small{text-align:center;font-size:.85rem;color:var(--mute);margin:10px 0 0}
 @media screen and (max-width:600px){nav a{margin:0 2px;padding-left:10px;padding-right:10px}#rate{margin-left:2px}#rate img{height:36px}}
+@media screen and (max-width:600px){
+body:has(#stick) header{position:sticky;top:0;z-index:7}
+#stick{position:sticky;top:var(--head,160px);z-index:6;background:var(--bg);margin:0 -16px;padding:8px 16px 4px}
+#stick #banner{margin-bottom:8px}#stick #q{margin:0 0 4px}#stick #refine{margin:0}#stick .filters{max-height:32vh;overflow-y:auto}
+body.typing header,body.typing #stick{position:static}}

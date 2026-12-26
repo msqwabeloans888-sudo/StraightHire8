@@ -21,3 +21,10 @@ filter();
 function mark(href){for(const li of rows)li.classList.toggle("picked",li.querySelector("a").getAttribute("href")===href)}
 list.addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;mark(a.getAttribute("href"));try{sessionStorage.setItem("picked",a.getAttribute("href"))}catch(x){}});
 try{mark(sessionStorage.getItem("picked"))}catch(x){}
+
+// Phone home page: keep the header, advert and search in place while jobs scroll.
+const head=document.querySelector("header"),stick=$("stick");
+new ResizeObserver(()=>document.documentElement.style.setProperty("--head",head.offsetHeight+"px")).observe(head);
+// While typing, let them scroll away so the keyboard does not hide the results.
+$("q").addEventListener("focus",()=>{if(!matchMedia("(max-width:600px)").matches)return;document.body.classList.add("typing");$("q").scrollIntoView()});
+$("q").addEventListener("blur",()=>setTimeout(()=>{if(document.activeElement!==$("q"))document.body.classList.remove("typing")},300));

@@ -212,7 +212,7 @@ def main():
     provinces = choices([j["province"] for j in jobs], "All provinces")
     towns = choices([j["location"] for j in jobs], "All towns")
     cats = choices([category(j["title"]) for j in jobs], "All categories")
-    page("index.html", "Funi Spani | Find a job and apply yourself", f"""<div id="banner" data-slides><div class="hero on"><h1>Find a job. Apply yourself.</h1>
+    page("index.html", "Funi Spani | Find a job and apply yourself", f"""<div id="stick"><div id="banner" data-slides><div class="hero on"><h1>Find a job. Apply yourself.</h1>
 <p>No recruiter, no login, no fees.</p></div>
 <a class="bn" href="https://www.beyondstars.co.za" target="_blank" rel="sponsored noopener"><img src="/bn-wedding.jpg" alt="Beyond Stars wedding photography"></a><a class="bn" href="https://wa.me/27834646989" target="_blank" rel="sponsored noopener"><img src="/bn-xdeasy.jpg" alt="XD Easy on WhatsApp"></a><a class="bn" href="https://wa.me/27672840981" target="_blank" rel="sponsored noopener"><img src="/bn-puppet.jpg" alt="Munchie-Munchie puppet show on WhatsApp"></a><a class="bn" href="https://www.coverking.co.za" target="_blank" rel="sponsored noopener"><img src="/bn-coverking.jpg" alt="Cover King custom seat covers"></a></div>
 <input id="q" type="search" placeholder="Job title, skill, company or town" aria-label="Search jobs">
@@ -221,7 +221,7 @@ def main():
 <select id="g" aria-label="Category">{cats}</select>
 <select id="d" aria-label="Date posted"><option value="">Posted any time</option><option value="1">Last 24 hours</option><option value="7">Last 7 days</option><option value="14">Last 14 days</option><option value="30">Last 30 days</option></select>
 <select id="o" aria-label="Sort by"><option value="">Closing soonest</option><option value="new">Newest first</option></select>
-<button type="button" id="clear" class="btn">Clear filters</button></div></details>
+<button type="button" id="clear" class="btn">Clear filters</button></div></details></div>
 <p id="count" role="status"></p>
 <ul id="list">{items}</ul><p id="none" hidden>No jobs match. Try another word or clear the filters.</p><script src="/search.js"></script>""")
     page("safety/index.html", "Stay safe | Funi Spani", """<div class="center"><p><a href="/">&larr; Back home</a></p><h1>Stay safe</h1>

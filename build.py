@@ -14,14 +14,23 @@ CONTACT_PHONE = "061 441 9809"
 CONTACT_ADDRESS = "Sontonga Street, Ekurhuleni, South Africa"
 CONTACT_WHATSAPP = ""  # international format, digits only, e.g. 27821234567
 
+GTM_ID = "GTM-52H4XW4N"
+GTM_HEAD = """<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','%s');</script>
+<!-- End Google Tag Manager -->""" % GTM_ID
+GTM_BODY = f'<noscript><iframe src="https://www.googletagmanager.com/ns.html?id={GTM_ID}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>'
+
 def page(path, title, body, desc="Find jobs and apply yourself. Free, no login.", head=""):
     url = SITE + "/" + path.removesuffix("index.html")
     if path != "404.html":
         head += f'<link rel="canonical" href="{url}"><meta property="og:type" content="website"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}/icon-512.png?v=2">'
-    doc = f"""<!doctype html><html lang="en-ZA"><head><meta charset="utf-8">
+    doc = f"""<!doctype html><html lang="en-ZA"><head>
+{GTM_HEAD}
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}">
 <link rel="icon" href="/favicon.ico?v=2" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=2"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2"><link rel="manifest" href="/site.webmanifest?v=2"><meta name="theme-color" content="#08402d"><link rel="stylesheet" href="/style.css">{head}</head><body>
+{GTM_BODY}
 <header><a class="logo" href="/"><img src="/logo.png" alt="Funi Spani" width="720" height="263"></a><nav><a href="/">Home</a><a href="/tools/">Free tools</a><a href="/safety/">Stay safe</a></nav></header>
 <main>{body}</main>
 <aside class="ads left" aria-label="Advertisements"><a class="ad" href="https://wa.me/27672840981" target="_blank" rel="sponsored noopener" aria-label="Munchie-Munchie puppet show on WhatsApp"><img src="/ad-puppet.jpg" alt="Munchie-Munchie puppet show"></a><a class="ad" href="https://wa.me/27834646989" target="_blank" rel="sponsored noopener" aria-label="XD Easy on WhatsApp"><img src="/ad-xdeasy.jpg" alt="XD Easy sales and marketing"></a><a class="ad" href="https://www.coverking.co.za" target="_blank" rel="sponsored noopener" aria-label="Cover King website"><img src="/ad-coverking.jpg" alt="Cover King custom seat covers"></a></aside>
@@ -139,9 +148,9 @@ def tool_pages():
     page("tools/index.html", "Free tools | Funi Spani", f'<div class="center"><p><a href="/">&larr; Back home</a></p><h1>Free tools</h1><a class="btn tool" href="/tools/photo-editor/">Photo editor</a>{cards}</div>')
 
 def info_pages():
-    cookies = "We do not set cookies or run analytics."
+    cookies = "We use Google Tag Manager to load Google and other measurement tools. These may set cookies and collect your IP address, device details and pages visited. You can block or delete cookies in your browser."
     if RECAPTCHA_SITE_KEY:
-        cookies = 'We do not run analytics. When you press Apply or Convert, we load Google reCAPTCHA to block bots. Google may set cookies and collect device and usage data under its <a href="https://policies.google.com/privacy">Privacy Policy</a> and <a href="https://policies.google.com/terms">Terms</a>.'
+        cookies += ' When you press Apply or Convert, we load Google reCAPTCHA to block bots. Google may set cookies and collect device and usage data under its <a href="https://policies.google.com/privacy">Privacy Policy</a> and <a href="https://policies.google.com/terms">Terms</a>.'
     def add(slug, title, desc, body):
         page(f"{slug}/index.html", f"{title} | Funi Spani", f'<p><a href="/">&larr; Back home</a></p><h1>{title}</h1>{body}', desc)
     add("about", "About us", "Funi Spani lists jobs in South Africa that you apply for yourself, for free.", """
@@ -157,7 +166,7 @@ def info_pages():
 <p>Contact us to report a suspicious or incorrect advert, to advertise, or with a privacy question.</p>
 <p>We cannot tell you the status of an application. Ask the employer named in the advert.</p>""")
     add("privacy", "Privacy policy", "How Funi Spani handles your information.", f"""
-<p>Last updated: 26 December 2026. Funi Spani, Ekurhuleni, South Africa, runs this website.</p>
+<p>Last updated: 27 December 2026. Funi Spani, Ekurhuleni, South Africa, runs this website.</p>
 <h2>What we collect</h2><p>There are no accounts or sign-up forms. {cookies} Our hosting company may log technical details such as your IP address, browser and pages visited, to run and protect the site.</p>
 <h2>Job applications</h2><p>Applications go from your own email to the employer. We do not receive them. The employer decides how your information is used.</p>
 <h2>Free tools</h2><p>Your files are processed on your own device and are not uploaded to us. The tools download software from cdnjs and jsDelivr, which can see your IP address. If you add a file by URL, your browser contacts that website.</p>

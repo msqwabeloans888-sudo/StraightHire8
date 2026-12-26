@@ -27,3 +27,9 @@ footer{font-size:.9rem;color:var(--mute);text-align:center}[hidden]{display:none
 .tool{margin-bottom:12px}#out{margin-top:12px}#doc:not(:empty){background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:16px;overflow-x:auto}
 #doc img{max-width:100%}#doc td,#doc th{border:1px solid var(--line);padding:4px 8px}
 @media print{#doc:not(:empty){border:0;padding:0;margin:0}}
+#drop{background:#fff;border:2px solid var(--line);border-radius:14px;padding:30px 16px;margin:16px 0;box-shadow:0 8px 24px #0000001a;color:var(--green)}
+#drop.over{border-color:var(--green);background:#eaf4ef}#drop h2{color:var(--ink);margin:8px 0 0;font-size:1.35rem}#drop p{color:var(--mute);margin:4px 0 16px;overflow-wrap:anywhere}
+.split{display:inline-flex;position:relative;gap:2px}.split>.btn{width:auto;border-radius:8px 0 0 8px;padding:13px 28px}
+.split summary.btn{border-radius:0 8px 8px 0;padding:13px 18px;list-style:none}.split summary::-webkit-details-marker{display:none}
+.menu{position:absolute;right:0;top:calc(100% + 4px);z-index:5;width:200px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px #0002}
+.menu button{display:block;width:100%;text-align:left;background:none;border:0;padding:11px 16px;font:inherit;color:var(--ink);cursor:pointer}.menu button:hover{background:var(--bg)}

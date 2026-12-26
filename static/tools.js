@@ -30,7 +30,20 @@ document.getElementById("doc").replaceChildren(...d.body.childNodes);
 const b=document.createElement("button");b.className="btn";b.textContent="Save as PDF";b.onclick=()=>{document.title=base(f.name);window.print()};
 document.getElementById("out").replaceChildren(b);say("Check the preview, tap Save as PDF, then choose Save as PDF as the printer.")}
 };
-go.onclick=async()=>{if(!input.files.length)return say("Choose a file first.");
+const $=id=>document.getElementById(id);let picked=[];
+function choose(list){const ok=[...list].filter(f=>input.accept.split(",").some(x=>f.name.toLowerCase().endsWith(x)));
+if(!ok.length)return say("Please choose a "+input.accept.replaceAll(",",", ")+" file.");
+picked=input.multiple?ok:ok.slice(0,1);$("name").textContent=picked.map(f=>f.name).join(", ");go.hidden=false;say("");$("out").replaceChildren();$("doc")?.replaceChildren()}
+$("pick").onclick=$("local").onclick=()=>{$("more").open=false;input.value="";input.click()};
+input.onchange=()=>{if(input.files.length)choose(input.files)};
+$("url").onclick=async()=>{$("more").open=false;const u=prompt("Paste the link to your file");if(!u)return;say("Fetching...");
+try{const r=await fetch(u);if(!r.ok)throw 0;choose([new File([await r.blob()],decodeURIComponent(new URL(u).pathname.split("/").pop()))])}
+catch(e){say("Could not get that file. Many sites block this, so download it to your device first.")}};
+const drop=$("drop");
+for(const t of ["dragover","drop"])addEventListener(t,e=>e.preventDefault());
+drop.ondragover=()=>drop.classList.add("over");drop.ondragleave=()=>drop.classList.remove("over");
+drop.ondrop=e=>{drop.classList.remove("over");choose(e.dataTransfer.files)};
+go.onclick=async()=>{
 document.getElementById("out").replaceChildren();document.getElementById("doc")?.replaceChildren();say("Working...");go.disabled=true;
-try{await run[tool]([...input.files])}catch(e){console.error(e);say("Could not convert this file. Check that it is the right type and not password protected.")}
+try{await run[tool](picked)}catch(e){console.error(e);say("Could not convert this file. Check that it is the right type and not password protected.")}
 go.disabled=false};

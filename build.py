@@ -17,8 +17,9 @@ def page(path, title, body, desc="Find jobs and apply yourself. Free, no login."
 <link rel="stylesheet" href="/style.css">{head}</head><body>
 <header><a class="logo" href="/"><img src="/logo.png" alt="Funi Spani" width="720" height="263"></a><nav><a href="/">Home</a><a href="/tools/">Free tools</a><a href="/safety/">Stay safe</a></nav></header>
 <main>{body}</main>
-<aside class="ads left" aria-label="Advertisements"><div class="ad">Ad</div><div class="ad">Ad</div><div class="ad">Ad</div></aside>
-<aside class="ads right" aria-label="Advertisement"><div class="ad tall">Ad</div></aside>
+<aside class="ads left" aria-label="Advertisements"><a class="ad" href="https://wa.me/27672840981" target="_blank" rel="sponsored noopener" aria-label="Munchie-Munchie puppet show on WhatsApp"><img src="/ad-puppet.jpg" alt="Munchie-Munchie puppet show"></a><a class="ad" href="https://wa.me/27834646989" target="_blank" rel="sponsored noopener" aria-label="XD Easy on WhatsApp"><img src="/ad-xdeasy.jpg" alt="XD Easy sales and marketing"></a><a class="ad" href="https://wa.me/27849876840" target="_blank" rel="sponsored noopener" aria-label="Cover King on WhatsApp"><img src="/ad-coverking.jpg" alt="Cover King custom seat covers"></a></aside>
+<aside class="ads right" aria-label="Advertisement"><a class="ad" id="slides" href="https://www.beyondstars.co.za" target="_blank" rel="sponsored noopener" aria-label="Beyond Stars wedding photography"><img src="/ad-slide1.jpg" alt="Beyond Stars wedding special" class="on"><img src="/ad-slide2.jpg" alt="Beyond Stars wedding special"><img src="/ad-slide3.jpg" alt="Beyond Stars wedding special"></a></aside>
+<script src="/ads.js"></script>
 <footer>Applying is free. Never pay anyone for a job.<br><br>© 2026 funispani<br>Made in Ekurhuleni, South Africa</footer></body></html>"""
     target = OUT / path
     target.parent.mkdir(parents=True, exist_ok=True)

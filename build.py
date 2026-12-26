@@ -9,8 +9,14 @@ ROOT = Path(__file__).parent
 OUT = ROOT / "dist"
 TODAY = dt.datetime.now(dt.timezone(dt.timedelta(hours=2))).date()
 e = html.escape
+# Put your public contact details here. They appear on the Contact page.
+CONTACT_EMAIL = ""
+CONTACT_WHATSAPP = ""  # international format, digits only, e.g. 27821234567
 
 def page(path, title, body, desc="Find jobs and apply yourself. Free, no login.", head=""):
+    url = SITE + "/" + path.removesuffix("index.html")
+    if path != "404.html":
+        head += f'<link rel="canonical" href="{url}"><meta property="og:type" content="website"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}/logo.png">'
     doc = f"""<!doctype html><html lang="en-ZA"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}">
@@ -20,7 +26,7 @@ def page(path, title, body, desc="Find jobs and apply yourself. Free, no login."
 <aside class="ads left" aria-label="Advertisements"><a class="ad" href="https://wa.me/27672840981" target="_blank" rel="sponsored noopener" aria-label="Munchie-Munchie puppet show on WhatsApp"><img src="/ad-puppet.jpg" alt="Munchie-Munchie puppet show"></a><a class="ad" href="https://wa.me/27834646989" target="_blank" rel="sponsored noopener" aria-label="XD Easy on WhatsApp"><img src="/ad-xdeasy.jpg" alt="XD Easy sales and marketing"></a><a class="ad" href="https://www.coverking.co.za" target="_blank" rel="sponsored noopener" aria-label="Cover King website"><img src="/ad-coverking.jpg" alt="Cover King custom seat covers"></a></aside>
 <aside class="ads right" aria-label="Advertisement"><a class="ad" id="slides" href="https://www.beyondstars.co.za" target="_blank" rel="sponsored noopener" aria-label="Beyond Stars wedding photography"><img src="/ad-slide1.jpg" alt="Beyond Stars wedding special" class="on"><img src="/ad-slide2.jpg" alt="Beyond Stars wedding special"><img src="/ad-slide3.jpg" alt="Beyond Stars wedding special"></a></aside>
 <script src="/ads.js"></script>
-<footer>Applying is free. Never pay anyone for a job.<br><br>© 2026 funispani<br>Made in Ekurhuleni, South Africa</footer></body></html>"""
+<footer>Applying is free. Never pay anyone for a job.<br><br><a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy policy</a> · <a href="/terms/">Terms of service</a><br><br>© 2026 funispani<br>Made in Ekurhuleni, South Africa</footer></body></html>"""
     target = OUT / path
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(doc, encoding="utf-8")
@@ -75,7 +81,7 @@ def job_page(j):
         notice = '<p class="warn">SAMPLE ONLY. This is not a real job.</p>'
     else:
         data = {"@context": "https://schema.org", "@type": "JobPosting", "title": j["title"],
-                "description": e(j["description"]), "datePosted": j["posted"], "validThrough": f'{j["closes"]}T{time}:00+02:00',
+                "description": e(j["description"]).replace("\n", "<br>"), "datePosted": j["posted"], "validThrough": f'{j["closes"]}T{time}:00+02:00',
                 "hiringOrganization": {"@type": "Organization", "name": j["company"]},
                 "jobLocation": {"@type": "Place", "address": {"@type": "PostalAddress", "addressLocality": j["location"], "addressRegion": j["province"], "addressCountry": "ZA"}}}
         head = '<script type="application/ld+json">' + json.dumps(data).replace("<", "\\u003c") + "</script>"
@@ -87,7 +93,7 @@ def job_page(j):
 <p class="pre">{e(j["description"])}</p>{source}
 {top}
 <script>if(new Date()>new Date("{j["closes"]}T{time}:00+02:00"))document.getElementById("apply").textContent="This job has closed."</script>"""
-    page(f'jobs/{j["slug"]}/index.html', f'{j["title"]} in {j["location"]} | Funi Spani', body, f'{j["title"]} at {j["company"]}. Closes {j["closes"]}.', head)
+    page(f'jobs/{j["slug"]}/index.html', f'{j["title"]} in {j["location"]} | Funi Spani', body, f'{j["title"]} at {j["company"]} in {j["location"]}, {j["province"]}. Closes {j["closes"]}. Apply yourself by email, free.', head)
 
 CDN = "https://cdnjs.cloudflare.com/ajax/libs/"
 TOOLS = [("jpg-to-pdf", "jpg", "JPG to PDF", "Turn photos of your documents into one PDF.", ".jpg,.jpeg,.png", "pdf-lib/1.17.1/pdf-lib.min.js"),
@@ -122,6 +128,37 @@ def tool_pages():
 {scripts}<script src="/tools.js"></script>''', info)
     page("tools/index.html", "Free tools | Funi Spani", f'<div class="center"><p><a href="/">&larr; Back home</a></p><h1>Free tools</h1><a class="btn tool" href="/tools/photo-editor/">Photo editor</a>{cards}</div>')
 
+def info_pages():
+    def add(slug, title, desc, body):
+        page(f"{slug}/index.html", f"{title} | Funi Spani", f'<p><a href="/">&larr; Back home</a></p><h1>{title}</h1>{body}', desc)
+    add("about", "About us", "Funi Spani lists jobs in South Africa that you apply for yourself, for free.", """
+<p>Funi Spani is a free job site made in Ekurhuleni, South Africa. We list job adverts so you can apply directly to the employer by email, with no recruiter, login or fee.</p>
+<p>We are not an employer or a recruitment agency. We do not choose who is hired. Always check the original advert before you apply.</p>
+<p>We also offer free tools for your documents and photos. The site is paid for by adverts.</p>""")
+    ways = ""
+    if CONTACT_EMAIL: ways += f'<p>Email: <a href="mailto:{e(CONTACT_EMAIL)}">{e(CONTACT_EMAIL)}</a></p>'
+    if CONTACT_WHATSAPP: ways += f'<p>WhatsApp: <a href="https://wa.me/{e(CONTACT_WHATSAPP)}">+{e(CONTACT_WHATSAPP)}</a></p>'
+    add("contact", "Contact us", "Contact Funi Spani about a job advert, advertising or your privacy.", (ways or "<p>Our contact details are coming soon.</p>") + """
+<p>Contact us to report a suspicious or incorrect advert, to advertise, or with a privacy question.</p>
+<p>We cannot tell you the status of an application. Ask the employer named in the advert.</p>""")
+    add("privacy", "Privacy policy", "How Funi Spani handles your information.", """
+<p>Last updated: 26 December 2026. Funi Spani, Ekurhuleni, South Africa, runs this website.</p>
+<h2>What we collect</h2><p>There are no accounts or sign-up forms. We do not set cookies or run analytics. Our hosting company may log technical details such as your IP address, browser and pages visited, to run and protect the site.</p>
+<h2>Job applications</h2><p>Applications go from your own email to the employer. We do not receive them. The employer decides how your information is used.</p>
+<h2>Free tools</h2><p>Your files are processed on your own device and are not uploaded to us. The tools download software from cdnjs and jsDelivr, which can see your IP address. If you add a file by URL, your browser contacts that website.</p>
+<h2>Adverts and links</h2><p>Adverts and links open other websites, Gmail or WhatsApp. Their own privacy policies apply. If we add an advertising service that uses cookies, we will update this page first.</p>
+<h2>If you contact us</h2><p>We use your message and contact details only to reply and deal with your request.</p>
+<h2>Your rights</h2><p>Under the Protection of Personal Information Act (POPIA) you may ask what information we hold about you, and ask us to correct or delete it. Use our <a href="/contact/">contact page</a>. You may also complain to the <a href="https://inforegulator.org.za/complaints/">Information Regulator</a>.</p>""")
+    add("terms", "Terms of service", "The rules for using Funi Spani.", """
+<p>Last updated: 26 December 2026. By using this website you accept these terms.</p>
+<h2>Our service</h2><p>Funi Spani lists job adverts and offers free tools. We are not the employer or a recruiter. We do not promise that you will get an interview or a job.</p>
+<h2>Job information</h2><p>We take adverts from other sources. They may contain mistakes, change or close early. Check the original advert. Never pay anyone for a job.</p>
+<h2>Free tools</h2><p>The tools are provided as they are. Keep your original files and check the results before you use them. Only edit files and logos that you have the right to use.</p>
+<h2>Adverts</h2><p>Advertisers are responsible for their own offers. An advert on this site is not our recommendation.</p>
+<h2>Fair use</h2><p>Do not misuse, attack or copy the site in bulk, or use it to mislead others.</p>
+<h2>Liability</h2><p>As far as the law allows, we are not liable for loss caused by using this site. Nothing here removes rights that the law gives you.</p>
+<h2>Changes and law</h2><p>We may update these terms. South African law applies. Questions: <a href="/contact/">contact us</a>.</p>""")
+
 def main():
     shutil.rmtree(OUT, ignore_errors=True)
     shutil.copytree(ROOT / "static", OUT)
@@ -137,6 +174,7 @@ def main():
 <a class="bn" href="https://www.beyondstars.co.za" target="_blank" rel="sponsored noopener"><img src="/bn-wedding.jpg" alt="Beyond Stars wedding photography"></a><a class="bn" href="https://wa.me/27834646989" target="_blank" rel="sponsored noopener"><img src="/bn-xdeasy.jpg" alt="XD Easy on WhatsApp"></a><a class="bn" href="https://wa.me/27672840981" target="_blank" rel="sponsored noopener"><img src="/bn-puppet.jpg" alt="Munchie-Munchie puppet show on WhatsApp"></a><a class="bn ck" href="https://www.coverking.co.za" target="_blank" rel="sponsored noopener"><img src="/ad-coverking.jpg" alt="Cover King custom seat covers"></a></div>
 <input id="q" type="search" placeholder="Search job or town" aria-label="Search jobs">
 <select id="p" aria-label="Province"><option value="">All provinces</option>{options}</select>
+<p id="count" role="status"></p>
 <ul id="list">{items}</ul><p id="none" hidden>No jobs match. Try another word.</p><script src="/search.js"></script>""")
     page("safety/index.html", "Stay safe | Funi Spani", """<div class="center"><p><a href="/">&larr; Back home</a></p><h1>Stay safe</h1>
 <img src="/safety.jpg" width="720" height="480" alt="Cartoon of a masked thief with a laptop holding a bank card" style="display:block;width:100%;max-width:420px;height:auto;margin:0 auto 16px;border-radius:14px"><ul>
@@ -145,7 +183,8 @@ def main():
 <li>Do not send bank details or your PIN with a CV.</li></ul>
 <h2>Your privacy</h2><p>The free tools run on your phone or computer. We do not receive or store your files. Applications go from your email straight to the employer.</p></div>""")
     tool_pages()
-    urls = ["/", "/safety/", "/tools/", "/tools/photo-editor/"] + [f"/tools/{t[0]}/" for t in TOOLS] + [f'/jobs/{j["slug"]}/' for j in jobs if not j["sample"]]
+    info_pages()
+    urls = ["/about/", "/contact/", "/privacy/", "/terms/", "/", "/safety/", "/tools/", "/tools/photo-editor/"] + [f"/tools/{t[0]}/" for t in TOOLS] + [f'/jobs/{j["slug"]}/' for j in jobs if not j["sample"]]
     (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{SITE}{u}</loc></url>" for u in urls) + "</urlset>")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
     page("404.html", "Not found | Funi Spani", '<h1>That job may have closed</h1><p><a href="/">See open jobs</a></p>')

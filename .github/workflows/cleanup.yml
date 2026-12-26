@@ -1,1 +1,18 @@
-
+name: Remove closed jobs
+on:
+  schedule:
+    - cron: "5 22 * * *"  # 00:05 South African time
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 cleanup.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A jobs.csv jobs_expired.csv 2>/dev/null || git add jobs.csv
+          git diff --cached --quiet || (git commit -m "Remove closed jobs" && git push)

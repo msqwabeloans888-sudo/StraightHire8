@@ -1,9 +1,10 @@
 """Builds the Funi Spani website from jobs.csv into the dist folder."""
-import csv, datetime as dt, html, json, re, shutil
+import csv, datetime as dt, html, json, os, re, shutil
 from pathlib import Path
 from urllib.parse import quote
 
-SITE = "https://funispani.co.za"
+_host = os.environ.get("VERCEL_PROJECT_PRODUCTION_URL")
+SITE = f"https://{_host}" if _host else "https://funispani.co.za"
 ROOT = Path(__file__).parent
 OUT = ROOT / "dist"
 TODAY = dt.datetime.now(dt.timezone(dt.timedelta(hours=2))).date()
@@ -39,12 +40,15 @@ def load():
             slug = re.sub(r"[^a-z0-9]+", "-", f'{j["title"]} {j["company"]} {j["location"]} {j["reference"]}'.lower()).strip("-")[:100]
             while slug in seen: slug += "-2"
             seen.add(slug); j["slug"] = slug; jobs.append(j)
-    return sorted(jobs, key=lambda j: j["posted"], reverse=True)
+    return sorted(jobs, key=lambda j: j["closes"])
 
 def job_page(j):
     ref = f' (Ref: {j["reference"]})' if j["reference"] else ""
     subject = f'Application: {j["title"]}{ref}'
-    message = f'Good day,\n\nI am applying for the {j["title"]} position{ref}. My CV is attached.\n\nKind regards,\n'
+    z83 = j.get("z83", "").lower() == "yes"
+    attached = "My completed Z83 form and CV are attached" if z83 else "My CV is attached"
+    time = j.get("closes_time") or "23:59"
+    message = f'Good day,\n\nI am applying for the {j["title"]} position{ref}. {attached}.\n\nKind regards,\n'
     mail = f'mailto:{quote(j["email"], safe="@")}?subject={quote(subject)}&body={quote(message)}'
     head, notice = "", ""
     if j["sample"]:
@@ -52,16 +56,17 @@ def job_page(j):
         notice = '<p class="warn">SAMPLE ONLY. This is not a real job.</p>'
     else:
         data = {"@context": "https://schema.org", "@type": "JobPosting", "title": j["title"],
-                "description": e(j["description"]), "datePosted": j["posted"], "validThrough": j["closes"] + "T23:59:59+02:00",
+                "description": e(j["description"]), "datePosted": j["posted"], "validThrough": f'{j["closes"]}T{time}:00+02:00',
                 "hiringOrganization": {"@type": "Organization", "name": j["company"]},
                 "jobLocation": {"@type": "Place", "address": {"@type": "PostalAddress", "addressLocality": j["location"], "addressRegion": j["province"], "addressCountry": "ZA"}}}
         head = '<script type="application/ld+json">' + json.dumps(data).replace("<", "\\u003c") + "</script>"
     source = f'<p><a href="{e(j["source"])}" rel="nofollow noopener">Read the original advert</a></p>' if j["source"].startswith("https://") else ""
-    body = f"""{notice}<h1>{e(j["title"])}</h1><p><b>{e(j["company"])}</b><br>{e(j["location"])}, {e(j["province"])}<br>Closes {e(j["closes"])}{e(ref)}</p>
+    body = f"""{notice}<h1>{e(j["title"])}</h1><p><b>{e(j["company"])}</b><br>{e(j["location"])}, {e(j["province"])}<br>Closes {e(j["closes"])}{" at " + e(j["closes_time"]) if j.get("closes_time") else ""}{e(ref)}</p>
+<p><a class="btn" href="#apply">How to apply</a></p>
 <p class="pre">{e(j["description"])}</p>{source}
 <div id="apply"><a class="btn" href="{e(mail)}">Apply by email</a>
-<p>Attach your CV before you send. No email app? Send it to <b>{e(j["email"])}</b> with the subject <b>{e(subject)}</b></p></div>
-<script>if(new Date()>new Date("{j["closes"]}T23:59:59+02:00"))document.getElementById("apply").textContent="This job has closed."</script>"""
+<p>{'<b>Attach a completed, signed <a href="https://www.gov.za/documents">Z83 form</a> and your CV</b> before you send.' if z83 else "Attach your CV before you send."} No email app? Send it to <b>{e(j["email"])}</b> with the subject <b>{e(subject)}</b></p></div>
+<script>if(new Date()>new Date("{j["closes"]}T{time}:00+02:00"))document.getElementById("apply").textContent="This job has closed."</script>"""
     page(f'jobs/{j["slug"]}/index.html', f'{j["title"]} in {j["location"]} | Funi Spani', body, f'{j["title"]} at {j["company"]}. Closes {j["closes"]}.', head)
 
 def main():

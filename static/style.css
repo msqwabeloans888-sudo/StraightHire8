@@ -24,3 +24,6 @@ footer{font-size:.9rem;color:var(--mute);text-align:center}[hidden]{display:none
 .ad{flex:1;min-height:0;display:grid;place-items:center;background:#fff;border:1px dashed var(--mute);border-radius:8px;color:var(--mute);overflow:hidden}}
 .center{text-align:center}.center ul{padding:0;list-style-position:inside}
 @media screen and (max-width:600px){header{flex-direction:column;justify-content:center}nav a{margin:0 4px}}
+.tool{margin-bottom:12px}#out{margin-top:12px}#doc:not(:empty){background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:16px;overflow-x:auto}
+#doc img{max-width:100%}#doc td,#doc th{border:1px solid var(--line);padding:4px 8px}
+@media print{#doc:not(:empty){border:0;padding:0;margin:0}}

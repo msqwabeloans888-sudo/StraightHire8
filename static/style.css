@@ -37,3 +37,8 @@ footer{font-size:.9rem;color:var(--mute);text-align:center}[hidden]{display:none
 .row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.row .btn{flex:1 1 140px;width:auto;padding:11px}#edit input[type=checkbox]{display:inline;width:auto}#edit label{margin:0 8px}#edit input[type=range]{display:block;width:100%;accent-color:var(--green)}
 .ad{position:relative;border-style:solid;border-color:var(--line)}.ad img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #slides img{opacity:0;transition:opacity .8s}#slides img.on{opacity:1}
+.bn{display:none}
+@media screen and (max-width:600px){#banner{position:relative;aspect-ratio:2.97;margin-bottom:18px;border-radius:14px;overflow:hidden}
+#banner>*{display:block;position:absolute;inset:0;margin:0;border-radius:0;visibility:hidden}#banner>.on{visibility:visible}
+#banner .hero{display:flex;flex-direction:column;justify-content:center;padding:8px 14px}#banner h1{font-size:1.2rem;margin:0 0 4px}#banner p{font-size:.85rem}
+#banner img{width:100%;height:100%;object-fit:contain}#banner .ck{background:#8b1a22}}

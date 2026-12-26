@@ -31,12 +31,18 @@ def page(path, title, body, desc="Find jobs and apply yourself. Free, no login."
 <title>{e(title)}</title><meta name="description" content="{e(desc)}">
 <link rel="icon" href="/favicon.ico?v=2" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=2"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2"><link rel="manifest" href="/site.webmanifest?v=2"><meta name="theme-color" content="#08402d"><link rel="stylesheet" href="/style.css">{head}</head><body>
 {GTM_BODY}
-<header><a class="logo" href="/"><img src="/logo.png" alt="Funi Spani" width="720" height="263"></a><nav><a href="/">Home</a><a href="/tools/">Free tools</a><a href="/safety/">Stay safe</a></nav></header>
+<header><a class="logo" href="/"><img src="/logo.png" alt="Funi Spani" width="720" height="263"></a><nav><a href="/">Home</a><a href="/tools/">Free tools</a><a href="/safety/">Stay safe</a><button type="button" id="rate" aria-haspopup="dialog"><img src="/rate-us.png" alt="Rate us" width="240" height="125"></button></nav></header>
 <main>{body}</main>
 <aside class="ads left" aria-label="Advertisements"><a class="ad" href="https://wa.me/27672840981" target="_blank" rel="sponsored noopener" aria-label="Munchie-Munchie puppet show on WhatsApp"><img src="/ad-puppet.jpg" alt="Munchie-Munchie puppet show"></a><a class="ad" href="https://wa.me/27834646989" target="_blank" rel="sponsored noopener" aria-label="XD Easy on WhatsApp"><img src="/ad-xdeasy.jpg" alt="XD Easy sales and marketing"></a><a class="ad" href="https://www.coverking.co.za" target="_blank" rel="sponsored noopener" aria-label="Cover King website"><img src="/ad-coverking.jpg" alt="Cover King custom seat covers"></a></aside>
 <aside class="ads right" aria-label="Advertisement"><a class="ad" id="slides" href="https://www.beyondstars.co.za" target="_blank" rel="sponsored noopener" aria-label="Beyond Stars wedding photography"><img src="/ad-slide1.jpg" alt="Beyond Stars wedding special" class="on"><img src="/ad-slide2.jpg" alt="Beyond Stars wedding special"><img src="/ad-slide3.jpg" alt="Beyond Stars wedding special"></a></aside>
 <script src="/ads.js"></script>
-<footer>Applying is free. Never pay anyone for a job.<br><br><a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy policy</a> · <a href="/terms/">Terms of service</a><br><br>© 2026 funispani<br>Made in Ekurhuleni, South Africa</footer></body></html>"""
+<footer>Applying is free. Never pay anyone for a job.<br><br><a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy policy</a> · <a href="/terms/">Terms of service</a><br><br>© 2026 funispani<br>Made in Ekurhuleni, South Africa</footer>
+<dialog id="review" aria-labelledby="rtitle"><button type="button" class="x" aria-label="Close">&times;</button><h2 id="rtitle">Rate us</h2>
+<form data-to="{e(CONTACT_EMAIL)}"><div class="stars"><input type="radio" name="rating" id="s5" value="5" required><label for="s5" title="5 out of 5">&#9733;<span>5 stars</span></label><input type="radio" name="rating" id="s4" value="4" required><label for="s4" title="4 out of 5">&#9733;<span>4 stars</span></label><input type="radio" name="rating" id="s3" value="3" required><label for="s3" title="3 out of 5">&#9733;<span>3 stars</span></label><input type="radio" name="rating" id="s2" value="2" required><label for="s2" title="2 out of 5">&#9733;<span>2 stars</span></label><input type="radio" name="rating" id="s1" value="1" required><label for="s1" title="1 out of 5">&#9733;<span>1 stars</span></label></div>
+<label for="rname">Name (optional)</label><input id="rname" name="name" maxlength="60">
+<label for="rtext">Your review</label><textarea id="rtext" name="review" rows="4" maxlength="1000" required></textarea>
+<input type="text" name="_honey" tabindex="-1" autocomplete="off" hidden><button type="submit" class="btn">Send review</button></form>
+<p id="rmsg" role="status"></p></dialog><script src="/rate.js"></script></body></html>"""
     target = OUT / path
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(doc, encoding="utf-8")
@@ -171,6 +177,7 @@ def info_pages():
 <h2>Job applications</h2><p>Applications go from your own email to the employer. We do not receive them. The employer decides how your information is used.</p>
 <h2>Free tools</h2><p>Your files are processed on your own device and are not uploaded to us. The tools download software from cdnjs and jsDelivr, which can see your IP address. If you add a file by URL, your browser contacts that website.</p>
 <h2>Adverts and links</h2><p>Adverts and links open other websites, Gmail or WhatsApp. Their own privacy policies apply. If we add an advertising service that uses cookies, we will update this page first.</p>
+<h2>Reviews</h2><p>If you send a review, your rating, name and comment are emailed to us through FormSubmit (formsubmit.co). Do not include ID numbers or other sensitive details.</p>
 <h2>If you contact us</h2><p>We use your message and contact details only to reply and deal with your request.</p>
 <h2>Your rights</h2><p>Under the Protection of Personal Information Act (POPIA) you may ask what information we hold about you, and ask us to correct or delete it. Use our <a href="/contact/">contact page</a>. You may also complain to the <a href="https://inforegulator.org.za/complaints/">Information Regulator</a>.</p>""")
     add("terms", "Terms of service", "The rules for using Funi Spani.", """

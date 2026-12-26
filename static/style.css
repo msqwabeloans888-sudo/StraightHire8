@@ -17,3 +17,9 @@ input,select,textarea{display:block;width:100%;font:inherit;color:inherit;backgr
 footer{font-size:.9rem;color:var(--mute);text-align:center}[hidden]{display:none!important}
 @media print{header,footer,.noprint{display:none}body{background:#fff}main{padding:0}#cv:not(:empty){border:0;padding:0}}
 #list a+br{display:none}
+
+.ads{display:none}
+@media screen and (min-width:1160px){.ads{display:flex;flex-direction:column;gap:12px;position:fixed;top:90px;width:160px}
+.left{right:calc(50% + 412px)}.right{left:calc(50% + 412px)}
+.ad{width:160px;height:160px;display:grid;place-items:center;background:#fff;border:1px dashed var(--mute);border-radius:8px;color:var(--mute);overflow:hidden}
+.ad.tall{height:600px;max-height:calc(100vh - 110px)}}

@@ -9,7 +9,9 @@ OUT = ROOT / "dist"
 TODAY = dt.datetime.now(dt.timezone(dt.timedelta(hours=2))).date()
 e = html.escape
 # Put your public contact details here. They appear on the Contact page.
-CONTACT_EMAIL = ""
+CONTACT_EMAIL = "info@funispani.co.za"
+CONTACT_PHONE = "061 441 9809"
+CONTACT_ADDRESS = "Sontonga Street, Ekurhuleni, South Africa"
 CONTACT_WHATSAPP = ""  # international format, digits only, e.g. 27821234567
 
 def page(path, title, body, desc="Find jobs and apply yourself. Free, no login.", head=""):
@@ -147,8 +149,10 @@ def info_pages():
 <p>We are not an employer or a recruitment agency. We do not choose who is hired. Always check the original advert before you apply.</p>
 <p>We also offer free tools for your documents and photos. The site is paid for by adverts.</p>""")
     ways = ""
+    if CONTACT_PHONE: ways += f'<p>Call: <a href="tel:+27{CONTACT_PHONE.replace(" ", "")[1:]}">{e(CONTACT_PHONE)}</a></p>'
     if CONTACT_EMAIL: ways += f'<p>Email: <a href="mailto:{e(CONTACT_EMAIL)}">{e(CONTACT_EMAIL)}</a></p>'
     if CONTACT_WHATSAPP: ways += f'<p>WhatsApp: <a href="https://wa.me/{e(CONTACT_WHATSAPP)}">+{e(CONTACT_WHATSAPP)}</a></p>'
+    if CONTACT_ADDRESS: ways += f"<p>Address: {e(CONTACT_ADDRESS)}</p>"
     add("contact", "Contact us", "Contact Funi Spani about a job advert, advertising or your privacy.", (ways or "<p>Our contact details are coming soon.</p>") + """
 <p>Contact us to report a suspicious or incorrect advert, to advertise, or with a privacy question.</p>
 <p>We cannot tell you the status of an application. Ask the employer named in the advert.</p>""")

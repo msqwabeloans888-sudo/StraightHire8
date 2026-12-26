@@ -55,7 +55,5 @@ footer{font-size:.9rem;color:var(--mute);text-align:center}[hidden]{display:none
 @keyframes pop{to{transform:translate(var(--x),var(--y)) rotate(400deg);opacity:0}}
 #review{width:min(360px,92vw);border:0;border-radius:16px;padding:20px;color:var(--ink);background:#fff;text-align:left}#review::backdrop{background:#0009}
 #review h2{margin:0 0 8px;text-align:center}#review .x{position:absolute;right:10px;top:8px;border:0;background:none;font-size:1.8rem;cursor:pointer}
-.stars{display:flex;flex-direction:row-reverse;justify-content:center;margin-bottom:10px}.stars input{position:absolute;opacity:0;width:1px;height:1px;margin:0;padding:0}
-.stars label{font-size:2.3rem;color:#ccc;cursor:pointer;padding:0 3px}.stars label span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.stars input:checked~label{color:#ffb21f}.stars input:focus-visible+label{outline:2px solid var(--green)}#rmsg{text-align:center}
+.five{text-align:center;color:#ffb21f;font-size:2rem;margin:14px 0 0}#review .small{text-align:center;font-size:.85rem;color:var(--mute);margin:10px 0 0}
 @media screen and (max-width:600px){nav a{margin:0 2px;padding-left:10px;padding-right:10px}#rate{margin-left:2px}#rate img{height:36px}}

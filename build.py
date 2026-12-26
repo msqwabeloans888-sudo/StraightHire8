@@ -17,6 +17,8 @@ def page(path, title, body, desc="Find jobs and apply yourself. Free, no login."
 <link rel="stylesheet" href="/style.css">{head}</head><body>
 <header><a class="logo" href="/">Funi Spani</a><nav><a href="/cv/">Make a CV</a><a href="/safety/">Stay safe</a></nav></header>
 <main>{body}</main>
+<aside class="ads left" aria-label="Advertisements"><div class="ad">Ad</div><div class="ad">Ad</div><div class="ad">Ad</div></aside>
+<aside class="ads right" aria-label="Advertisement"><div class="ad tall">Ad</div></aside>
 <footer>Applying is free. Never pay anyone for a job.</footer></body></html>"""
     target = OUT / path
     target.parent.mkdir(parents=True, exist_ok=True)

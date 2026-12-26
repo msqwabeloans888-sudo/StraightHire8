@@ -104,12 +104,12 @@ def main():
 <select id="p" aria-label="Province"><option value="">All provinces</option>{options}</select>
 <ul id="list">{items}</ul><p id="none" hidden>No jobs match. Try another word.</p><script src="/search.js"></script>""")
     page("cv/index.html", "Free CV maker | Funi Spani", (ROOT / "cv.html").read_text(encoding="utf-8"))
-    page("safety/index.html", "Stay safe | Funi Spani", """<h1>Stay safe</h1>
+    page("safety/index.html", "Stay safe | Funi Spani", """<div class="center"><h1>Stay safe</h1>
 <img src="/safety.jpg" width="720" height="480" alt="Cartoon of a masked thief with a laptop holding a bank card" style="display:block;width:100%;max-width:420px;height:auto;margin:0 auto 16px;border-radius:14px"><ul>
 <li>Never pay to apply, to be interviewed or to get a job.</li>
 <li>Check the advert on the employer's own website.</li>
 <li>Do not send bank details or your PIN with a CV.</li></ul>
-<h2>Your privacy</h2><p>The CV maker runs on your phone or computer. We do not receive or store your CV. Applications go from your email straight to the employer.</p>""")
+<h2>Your privacy</h2><p>The CV maker runs on your phone or computer. We do not receive or store your CV. Applications go from your email straight to the employer.</p></div>""")
     urls = ["/", "/cv/", "/safety/"] + [f'/jobs/{j["slug"]}/' for j in jobs if not j["sample"]]
     (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{SITE}{u}</loc></url>" for u in urls) + "</urlset>")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")

@@ -3,8 +3,7 @@ import csv, datetime as dt, html, json, os, re, shutil
 from pathlib import Path
 from urllib.parse import quote
 
-_host = os.environ.get("VERCEL_PROJECT_PRODUCTION_URL")
-SITE = f"https://{_host}" if _host else "https://funispani.co.za"
+SITE = "https://www.funispani.co.za"
 ROOT = Path(__file__).parent
 OUT = ROOT / "dist"
 TODAY = dt.datetime.now(dt.timezone(dt.timedelta(hours=2))).date()

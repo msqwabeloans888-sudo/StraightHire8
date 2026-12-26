@@ -45,11 +45,18 @@ def load():
 def apply_box(j, mail, subject, message, z83):
     need = 'your CV and a completed, signed <a href="https://www.gov.za/documents">Z83 form</a>' if z83 else "your CV"
     gmail = f'https://mail.google.com/mail/?view=cm&fs=1&to={quote(j["email"])}&su={quote(subject)}&body={quote(message)}'
+    android = f'intent:{mail[len("mailto:"):]}#Intent;scheme=mailto;package=com.google.android.gm;end'
+    ios = f'googlegmail:///co?to={quote(j["email"])}&subject={quote(subject)}&body={quote(message)}'
     return f"""<div id="apply">
 <a class="btn" href="{e(mail)}">Apply</a>
 <p><b>Your email opens with everything filled in.</b> Attach {need}, then press Send.</p>
-<p>Nothing opened? <a href="{e(gmail)}" target="_blank" rel="noopener">Apply with Gmail</a>, or email <b>{e(j["email"])}</b> with the subject <b>{e(subject)}</b>.</p>
-</div>"""
+<p>Nothing opened? <a id="gmail" href="{e(gmail)}" data-android="{e(android)}" data-ios="{e(ios)}" target="_blank" rel="noopener">Apply with Gmail</a>, or email <b>{e(j["email"])}</b> with the subject <b>{e(subject)}</b>.</p>
+</div>
+<script>(function(){{
+const a=document.getElementById("gmail"),u=navigator.userAgent;
+const app=/Android/i.test(u)?a.dataset.android:/iPhone|iPad|iPod/i.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?a.dataset.ios:"";
+if(app){{a.href=app;a.removeAttribute("target")}}
+}})();</script>"""
 
 def job_page(j):
     ref = f' (Ref: {j["reference"]})' if j["reference"] else ""

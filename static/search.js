@@ -18,3 +18,6 @@ history.replaceState(null,"",u.size?"?"+u:location.pathname)}
 $("q").oninput=filter;for(const id of ["p","t","g","d","o"])$(id).onchange=filter;
 $("clear").onclick=()=>{for(const id of Object.values(fields))$(id).value="";filter()};
 filter();
+function mark(href){for(const li of rows)li.classList.toggle("picked",li.querySelector("a").getAttribute("href")===href)}
+list.addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;mark(a.getAttribute("href"));try{sessionStorage.setItem("picked",a.getAttribute("href"))}catch(x){}});
+try{mark(sessionStorage.getItem("picked"))}catch(x){}

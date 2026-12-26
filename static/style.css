@@ -45,3 +45,6 @@ footer{font-size:.9rem;color:var(--mute);text-align:center}[hidden]{display:none
 #cap{display:flex;justify-content:center;margin:12px 0}
 #refine{margin:0 0 12px}#refine summary{cursor:pointer;font-weight:700;color:var(--green);padding:6px 0}
 .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 10px;align-items:center}.filters .btn{width:auto;margin:6px 0 12px}
+#q{background:var(--green);border-color:var(--green);color:#fff}#q::placeholder{color:#fff;opacity:.9}#q::-webkit-search-cancel-button{filter:brightness(0) invert(1)}
+#list li:hover,#list li:active,#list li:focus-within,#list li.picked{background:var(--green);border-color:var(--green);color:#fff}
+#list li:hover a,#list li:active a,#list li:focus-within a,#list li.picked a,#list li:hover em,#list li.picked em{color:#fff}

@@ -17,11 +17,11 @@ CONTACT_WHATSAPP = ""  # international format, digits only, e.g. 27821234567
 def page(path, title, body, desc="Find jobs and apply yourself. Free, no login.", head=""):
     url = SITE + "/" + path.removesuffix("index.html")
     if path != "404.html":
-        head += f'<link rel="canonical" href="{url}"><meta property="og:type" content="website"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}/logo.png">'
+        head += f'<link rel="canonical" href="{url}"><meta property="og:type" content="website"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}/icon-512.png">'
     doc = f"""<!doctype html><html lang="en-ZA"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}">
-<link rel="stylesheet" href="/style.css">{head}</head><body>
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><meta name="theme-color" content="#08402d"><link rel="stylesheet" href="/style.css">{head}</head><body>
 <header><a class="logo" href="/"><img src="/logo.png" alt="Funi Spani" width="720" height="263"></a><nav><a href="/">Home</a><a href="/tools/">Free tools</a><a href="/safety/">Stay safe</a></nav></header>
 <main>{body}</main>
 <aside class="ads left" aria-label="Advertisements"><a class="ad" href="https://wa.me/27672840981" target="_blank" rel="sponsored noopener" aria-label="Munchie-Munchie puppet show on WhatsApp"><img src="/ad-puppet.jpg" alt="Munchie-Munchie puppet show"></a><a class="ad" href="https://wa.me/27834646989" target="_blank" rel="sponsored noopener" aria-label="XD Easy on WhatsApp"><img src="/ad-xdeasy.jpg" alt="XD Easy sales and marketing"></a><a class="ad" href="https://www.coverking.co.za" target="_blank" rel="sponsored noopener" aria-label="Cover King website"><img src="/ad-coverking.jpg" alt="Cover King custom seat covers"></a></aside>

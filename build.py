@@ -62,10 +62,9 @@ def job_page(j):
         head = '<script type="application/ld+json">' + json.dumps(data).replace("<", "\\u003c") + "</script>"
     source = f'<p><a href="{e(j["source"])}" rel="nofollow noopener">Read the original advert</a></p>' if j["source"].startswith("https://") else ""
     body = f"""{notice}<h1>{e(j["title"])}</h1><p><b>{e(j["company"])}</b><br>{e(j["location"])}, {e(j["province"])}<br>Closes {e(j["closes"])}{" at " + e(j["closes_time"]) if j.get("closes_time") else ""}{e(ref)}</p>
-<p><a class="btn" href="#apply">How to apply</a></p>
+<details id="apply"><summary class="btn" style="margin-bottom:12px">Apply</summary><a class="btn" href="{e(mail)}">Apply by email</a>
+<p>{'<b>Attach a completed, signed <a href="https://www.gov.za/documents">Z83 form</a> and your CV</b> before you send.' if z83 else "Attach your CV before you send."} No email app? Send it to <b>{e(j["email"])}</b> with the subject <b>{e(subject)}</b></p></details>
 <p class="pre">{e(j["description"])}</p>{source}
-<div id="apply"><a class="btn" href="{e(mail)}">Apply by email</a>
-<p>{'<b>Attach a completed, signed <a href="https://www.gov.za/documents">Z83 form</a> and your CV</b> before you send.' if z83 else "Attach your CV before you send."} No email app? Send it to <b>{e(j["email"])}</b> with the subject <b>{e(subject)}</b></p></div>
 <script>if(new Date()>new Date("{j["closes"]}T{time}:00+02:00"))document.getElementById("apply").textContent="This job has closed."</script>"""
     page(f'jobs/{j["slug"]}/index.html', f'{j["title"]} in {j["location"]} | Funi Spani', body, f'{j["title"]} at {j["company"]}. Closes {j["closes"]}.', head)
 

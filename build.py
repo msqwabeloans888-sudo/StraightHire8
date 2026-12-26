@@ -66,7 +66,7 @@ RECAPTCHA_SITE_KEY = "6LfpzFEuAAAAAPYtj8ZApPZZm2B9j_E3ejXKbZIu"
 CAPTCHA = f'<script src="/captcha.js" data-key="{e(RECAPTCHA_SITE_KEY)}"></script>' if RECAPTCHA_SITE_KEY else ""
 
 def apply_box(j, mail, subject, message, z83):
-    need = 'your CV and a completed, signed <a href="https://www.gov.za/documents">Z83 form</a>' if z83 else "your CV"
+    need = 'your CV and a completed, signed <a href="/Z83-form.pdf" download>Z83 form (download PDF)</a>' if z83 else "your CV"
     gmail = f'https://mail.google.com/mail/?view=cm&fs=1&to={quote(j["email"])}&su={quote(subject)}&body={quote(message)}'
     android = f'intent:{mail[len("mailto:"):]}#Intent;scheme=mailto;package=com.google.android.gm;end'
     ios = f'googlegmail:///co?to={quote(j["email"])}&subject={quote(subject)}&body={quote(message)}'

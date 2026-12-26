@@ -1,5 +1,5 @@
 """Builds the Funi Spani website from jobs.csv into the dist folder."""
-import csv, datetime as dt, html, json, os, re, shutil
+import base64, csv, datetime as dt, html, json, os, re, shutil
 from pathlib import Path
 from urllib.parse import quote
 
@@ -50,21 +50,30 @@ def load():
             seen.add(slug); j["slug"] = slug; jobs.append(j)
     return sorted(jobs, key=lambda j: j["closes"])
 
+# Paste your reCAPTCHA v2 "I'm not a robot" SITE key between the quotes. Never put the secret key here.
+RECAPTCHA_SITE_KEY = ""
+CAPTCHA = f'<script src="/captcha.js" data-key="{e(RECAPTCHA_SITE_KEY)}"></script>' if RECAPTCHA_SITE_KEY else ""
+
 def apply_box(j, mail, subject, message, z83):
     need = 'your CV and a completed, signed <a href="https://www.gov.za/documents">Z83 form</a>' if z83 else "your CV"
     gmail = f'https://mail.google.com/mail/?view=cm&fs=1&to={quote(j["email"])}&su={quote(subject)}&body={quote(message)}'
     android = f'intent:{mail[len("mailto:"):]}#Intent;scheme=mailto;package=com.google.android.gm;end'
     ios = f'googlegmail:///co?to={quote(j["email"])}&subject={quote(subject)}&body={quote(message)}'
-    return f"""<div id="apply">
-<a class="btn" href="{e(mail)}">Apply</a>
+    inner = f"""<a class="btn" href="{e(mail)}">Apply</a>
 <p><b>Your email opens with everything filled in.</b> Attach {need}, then press Send.</p>
-<p>Nothing opened? <a id="gmail" href="{e(gmail)}" data-android="{e(android)}" data-ios="{e(ios)}" target="_blank" rel="noopener">Apply with Gmail</a>, or email <b>{e(j["email"])}</b> with the subject <b>{e(subject)}</b>.</p>
+<p>Nothing opened? <a id="gmail" href="{e(gmail)}" data-android="{e(android)}" data-ios="{e(ios)}" target="_blank" rel="noopener">Apply with Gmail</a>, or email <b>{e(j["email"])}</b> with the subject <b>{e(subject)}</b>.</p>"""
+    if RECAPTCHA_SITE_KEY:
+        hidden = base64.b64encode(inner.replace(">Apply</a>", ">Open my email</a>", 1).encode()).decode()
+        inner = f'<button type="button" class="btn" id="gate">Apply</button><div id="ways" data-h="{hidden}" hidden></div>'
+    return f"""<div id="apply">
+{inner}
 </div>
-<script>(function(){{
+<script>(window.fixGmail=function(){{
 const a=document.getElementById("gmail"),u=navigator.userAgent;
+if(!a)return;
 const app=/Android/i.test(u)?a.dataset.android:/iPhone|iPad|iPod/i.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?a.dataset.ios:"";
 if(app){{a.href=app;a.removeAttribute("target")}}
-}})();</script>"""
+}})();</script>{CAPTCHA}"""
 
 def job_page(j):
     ref = f' (Ref: {j["reference"]})' if j["reference"] else ""
@@ -124,10 +133,13 @@ def tool_pages():
 <div class="menu"><button type="button" id="local">From my device</button><button type="button" id="url">By URL</button></div></details></div>
 <p id="name"></p></div>
 <input id="file" type="file" accept="{accept}" hidden{many}><button class="btn" id="go" type="button" hidden>Convert</button><p id="msg" role="status"></p><div id="out"></div></div>{preview}
-{scripts}<script src="/tools.js"></script>''', info)
+{scripts}{CAPTCHA}<script src="/tools.js"></script>''', info)
     page("tools/index.html", "Free tools | Funi Spani", f'<div class="center"><p><a href="/">&larr; Back home</a></p><h1>Free tools</h1><a class="btn tool" href="/tools/photo-editor/">Photo editor</a>{cards}</div>')
 
 def info_pages():
+    cookies = "We do not set cookies or run analytics."
+    if RECAPTCHA_SITE_KEY:
+        cookies = 'We do not run analytics. When you press Apply or Convert, we load Google reCAPTCHA to block bots. Google may set cookies and collect device and usage data under its <a href="https://policies.google.com/privacy">Privacy Policy</a> and <a href="https://policies.google.com/terms">Terms</a>.'
     def add(slug, title, desc, body):
         page(f"{slug}/index.html", f"{title} | Funi Spani", f'<p><a href="/">&larr; Back home</a></p><h1>{title}</h1>{body}', desc)
     add("about", "About us", "Funi Spani lists jobs in South Africa that you apply for yourself, for free.", """
@@ -140,9 +152,9 @@ def info_pages():
     add("contact", "Contact us", "Contact Funi Spani about a job advert, advertising or your privacy.", (ways or "<p>Our contact details are coming soon.</p>") + """
 <p>Contact us to report a suspicious or incorrect advert, to advertise, or with a privacy question.</p>
 <p>We cannot tell you the status of an application. Ask the employer named in the advert.</p>""")
-    add("privacy", "Privacy policy", "How Funi Spani handles your information.", """
+    add("privacy", "Privacy policy", "How Funi Spani handles your information.", f"""
 <p>Last updated: 26 December 2026. Funi Spani, Ekurhuleni, South Africa, runs this website.</p>
-<h2>What we collect</h2><p>There are no accounts or sign-up forms. We do not set cookies or run analytics. Our hosting company may log technical details such as your IP address, browser and pages visited, to run and protect the site.</p>
+<h2>What we collect</h2><p>There are no accounts or sign-up forms. {cookies} Our hosting company may log technical details such as your IP address, browser and pages visited, to run and protect the site.</p>
 <h2>Job applications</h2><p>Applications go from your own email to the employer. We do not receive them. The employer decides how your information is used.</p>
 <h2>Free tools</h2><p>Your files are processed on your own device and are not uploaded to us. The tools download software from cdnjs and jsDelivr, which can see your IP address. If you add a file by URL, your browser contacts that website.</p>
 <h2>Adverts and links</h2><p>Adverts and links open other websites, Gmail or WhatsApp. Their own privacy policies apply. If we add an advertising service that uses cookies, we will update this page first.</p>

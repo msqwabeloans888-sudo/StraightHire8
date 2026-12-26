@@ -170,6 +170,16 @@ def info_pages():
 <h2>Liability</h2><p>As far as the law allows, we are not liable for loss caused by using this site. Nothing here removes rights that the law gives you.</p>
 <h2>Changes and law</h2><p>We may update these terms. South African law applies. Questions: <a href="/contact/">contact us</a>.</p>""")
 
+CATEGORIES = [("Health & nursing", r"nurs|clinical|health|medical"), ("Education", r"lecturer|teacher|educat|tutor"),
+    ("Human resources", r"human resource|\bhr|\bhrm"), ("Finance & supply chain", r"financ|account|supply chain|procurement|provisioning|asset"),
+    ("Marketing & events", r"marketing|communication|events|customer"), ("IT", r"\bit\b|software|developer|data|systems")]
+
+def category(title):
+    return next((name for name, words in CATEGORIES if re.search(words, title, re.I)), "Management & other")
+
+def choices(values, first):
+    return f'<option value="">{first}</option>' + "".join(f'<option value="{e(v)}">{e(v)} ({values.count(v)})</option>' for v in sorted(set(values)))
+
 def main():
     shutil.rmtree(OUT, ignore_errors=True)
     shutil.copytree(ROOT / "static", OUT)
@@ -178,15 +188,22 @@ def main():
     for j in jobs:
         job_page(j)
         tag = '<em>SAMPLE</em> ' if j["sample"] else ""
-        items += f'<li data-p="{e(j["province"])}" data-c="{j["closes"]}">{tag}<a href="/jobs/{j["slug"]}/">{e(j["title"])}</a><br>{e(j["company"])} · {e(j["location"])} · closes {j["closes"]}</li>'
-    options = "".join(f"<option>{e(p)}</option>" for p in sorted({j["province"] for j in jobs}))
+        items += f'<li data-p="{e(j["province"])}" data-t="{e(j["location"])}" data-g="{e(category(j["title"]))}" data-d="{j["posted"]}" data-c="{j["closes"]}" data-s="{e(" ".join(j["description"].lower().split()))}">{tag}<a href="/jobs/{j["slug"]}/">{e(j["title"])}</a><br>{e(j["company"])} · {e(j["location"])} · closes {j["closes"]}</li>'
+    provinces = choices([j["province"] for j in jobs], "All provinces")
+    towns = choices([j["location"] for j in jobs], "All towns")
+    cats = choices([category(j["title"]) for j in jobs], "All categories")
     page("index.html", "Funi Spani | Find a job and apply yourself", f"""<div id="banner" data-slides><div class="hero on"><h1>Find a job. Apply yourself.</h1>
 <p>No recruiter, no login, no fees.</p></div>
 <a class="bn" href="https://www.beyondstars.co.za" target="_blank" rel="sponsored noopener"><img src="/bn-wedding.jpg" alt="Beyond Stars wedding photography"></a><a class="bn" href="https://wa.me/27834646989" target="_blank" rel="sponsored noopener"><img src="/bn-xdeasy.jpg" alt="XD Easy on WhatsApp"></a><a class="bn" href="https://wa.me/27672840981" target="_blank" rel="sponsored noopener"><img src="/bn-puppet.jpg" alt="Munchie-Munchie puppet show on WhatsApp"></a><a class="bn" href="https://www.coverking.co.za" target="_blank" rel="sponsored noopener"><img src="/bn-coverking.jpg" alt="Cover King custom seat covers"></a></div>
-<input id="q" type="search" placeholder="Search job or town" aria-label="Search jobs">
-<select id="p" aria-label="Province"><option value="">All provinces</option>{options}</select>
+<input id="q" type="search" placeholder="Job title, skill, company or town" aria-label="Search jobs">
+<details id="refine"><summary>Refine your search</summary><div class="filters">
+<select id="p" aria-label="Province">{provinces}</select><select id="t" aria-label="Town">{towns}</select>
+<select id="g" aria-label="Category">{cats}</select>
+<select id="d" aria-label="Date posted"><option value="">Posted any time</option><option value="1">Last 24 hours</option><option value="7">Last 7 days</option><option value="14">Last 14 days</option><option value="30">Last 30 days</option></select>
+<select id="o" aria-label="Sort by"><option value="">Closing soonest</option><option value="new">Newest first</option></select>
+<button type="button" id="clear" class="btn">Clear filters</button></div></details>
 <p id="count" role="status"></p>
-<ul id="list">{items}</ul><p id="none" hidden>No jobs match. Try another word.</p><script src="/search.js"></script>""")
+<ul id="list">{items}</ul><p id="none" hidden>No jobs match. Try another word or clear the filters.</p><script src="/search.js"></script>""")
     page("safety/index.html", "Stay safe | Funi Spani", """<div class="center"><p><a href="/">&larr; Back home</a></p><h1>Stay safe</h1>
 <img src="/safety.jpg" width="720" height="480" alt="Cartoon of a masked thief with a laptop holding a bank card" style="display:block;width:100%;max-width:420px;height:auto;margin:0 auto 16px;border-radius:14px"><ul>
 <li>Never pay to apply, to be interviewed or to get a job.</li>

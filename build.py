@@ -61,10 +61,12 @@ def job_page(j):
                 "jobLocation": {"@type": "Place", "address": {"@type": "PostalAddress", "addressLocality": j["location"], "addressRegion": j["province"], "addressCountry": "ZA"}}}
         head = '<script type="application/ld+json">' + json.dumps(data).replace("<", "\\u003c") + "</script>"
     source = f'<p><a href="{e(j["source"])}" rel="nofollow noopener">Read the original advert</a></p>' if j["source"].startswith("https://") else ""
+    top = '<p style="text-align:center;margin-top:28px"><a href="#top" class="btn" style="display:inline-block;width:auto;padding:10px 22px">&#8593; Back to top</a></p>' if len(j["description"]) > 900 else ""
     body = f"""{notice}<h1>{e(j["title"])}</h1><p><b>{e(j["company"])}</b><br>{e(j["location"])}, {e(j["province"])}<br>Closes {e(j["closes"])}{" at " + e(j["closes_time"]) if j.get("closes_time") else ""}{e(ref)}</p>
 <details id="apply"><summary class="btn" style="margin-bottom:12px">Apply</summary><a class="btn" href="{e(mail)}">Apply by email</a>
 <p>{'<b>Attach a completed, signed <a href="https://www.gov.za/documents">Z83 form</a> and your CV</b> before you send.' if z83 else "Attach your CV before you send."} No email app? Send it to <b>{e(j["email"])}</b> with the subject <b>{e(subject)}</b></p></details>
 <p class="pre">{e(j["description"])}</p>{source}
+{top}
 <script>if(new Date()>new Date("{j["closes"]}T{time}:00+02:00"))document.getElementById("apply").textContent="This job has closed."</script>"""
     page(f'jobs/{j["slug"]}/index.html', f'{j["title"]} in {j["location"]} | Funi Spani', body, f'{j["title"]} at {j["company"]}. Closes {j["closes"]}.', head)
 
@@ -84,7 +86,8 @@ def main():
 <select id="p" aria-label="Province"><option value="">All provinces</option>{options}</select>
 <ul id="list">{items}</ul><p id="none" hidden>No jobs match. Try another word.</p><script src="/search.js"></script>""")
     page("cv/index.html", "Free CV maker | Funi Spani", (ROOT / "cv.html").read_text(encoding="utf-8"))
-    page("safety/index.html", "Stay safe | Funi Spani", """<h1>Stay safe</h1><ul>
+    page("safety/index.html", "Stay safe | Funi Spani", """<h1>Stay safe</h1>
+<img src="/safety.jpg" width="720" height="480" alt="Cartoon of a masked thief with a laptop holding a bank card" style="display:block;width:100%;max-width:420px;height:auto;margin:0 auto 16px;border-radius:14px"><ul>
 <li>Never pay to apply, to be interviewed or to get a job.</li>
 <li>Check the advert on the employer's own website.</li>
 <li>Do not send bank details or your PIN with a CV.</li></ul>

@@ -93,7 +93,18 @@ TOOLS = [("jpg-to-pdf", "jpg", "JPG to PDF", "Turn photos of your documents into
          ("pdf-to-docx", "pdf", "PDF to Word", "Copies the text into a Word file. Layout and pictures are not kept, and scans will not work.", ".pdf", "pdf.js/3.11.174/pdf.min.js jszip/3.10.1/jszip.min.js"),
          ("docx-to-pdf", "docx", "Word to PDF", "For .docx files. The layout may differ from Word, so check the preview.", ".docx", "mammoth/1.8.0/mammoth.browser.min.js")]
 
+PHOTO = """<div class="center"><p><a href="/tools/">&larr; All tools</a></p><h1>Photo editor</h1><p>Edit a photo and add your logo. Nothing is uploaded to us.</p>
+<div id="drop"><h2>Select your photo</h2><p>or drop it here.</p><button type="button" class="btn" id="pick">Select Photo</button></div>
+<input type="file" id="file" accept="image/*" hidden><input type="file" id="logofile" accept="image/*" hidden>
+<div id="edit" hidden><canvas id="view"></canvas>
+<div class="row"><button class="btn" id="bg">AI: remove background</button><button class="btn" id="rotate">Rotate</button><button class="btn" id="addlogo">Add logo</button><button class="btn" id="nologo">Remove logo</button></div>
+<label><input type="checkbox" id="auto"> Auto enhance</label> <label><input type="checkbox" id="white"> White background</label>
+<label>Brightness<input type="range" id="bright" min="-80" max="80" value="0"></label><label>Contrast<input type="range" id="contrast" min="-50" max="80" value="0"></label><label>Colour<input type="range" id="sat" min="0" max="200" value="100"></label><label>Logo size<input type="range" id="size" min="5" max="90" value="25"></label><label>Logo strength<input type="range" id="fade" min="10" max="100" value="100"></label>
+<button class="btn" id="save">Save to my phone</button><div class="row"><button class="btn" id="reset">Reset</button><button class="btn" id="new">New photo</button></div></div>
+<p id="msg" role="status"></p></div><script src="/editor.js"></script>"""
+
 def tool_pages():
+    page("tools/photo-editor/index.html", "Photo editor | Funi Spani", PHOTO, "Edit photos and add your logo on your own phone.")
     cards = ""
     for slug, key, name, info, accept, libs in TOOLS:
         cards += f'<a class="btn tool" href="/tools/{slug}/">{name}</a>'
@@ -108,7 +119,7 @@ def tool_pages():
 <p id="name"></p></div>
 <input id="file" type="file" accept="{accept}" hidden{many}><button class="btn" id="go" type="button" hidden>Convert</button><p id="msg" role="status"></p><div id="out"></div></div>{preview}
 {scripts}<script src="/tools.js"></script>''', info)
-    page("tools/index.html", "Free tools | Funi Spani", f'<div class="center"><h1>Free tools</h1><a class="btn tool" href="/cv/">Make a CV</a>{cards}</div>')
+    page("tools/index.html", "Free tools | Funi Spani", f'<div class="center"><h1>Free tools</h1><a class="btn tool" href="/tools/photo-editor/">Photo editor</a>{cards}</div>')
 
 def main():
     shutil.rmtree(OUT, ignore_errors=True)
@@ -125,15 +136,14 @@ def main():
 <input id="q" type="search" placeholder="Search job or town" aria-label="Search jobs">
 <select id="p" aria-label="Province"><option value="">All provinces</option>{options}</select>
 <ul id="list">{items}</ul><p id="none" hidden>No jobs match. Try another word.</p><script src="/search.js"></script>""")
-    page("cv/index.html", "Free CV maker | Funi Spani", (ROOT / "cv.html").read_text(encoding="utf-8"))
     page("safety/index.html", "Stay safe | Funi Spani", """<div class="center"><h1>Stay safe</h1>
 <img src="/safety.jpg" width="720" height="480" alt="Cartoon of a masked thief with a laptop holding a bank card" style="display:block;width:100%;max-width:420px;height:auto;margin:0 auto 16px;border-radius:14px"><ul>
 <li>Never pay to apply, to be interviewed or to get a job.</li>
 <li>Check the advert on the employer's own website.</li>
 <li>Do not send bank details or your PIN with a CV.</li></ul>
-<h2>Your privacy</h2><p>The CV maker runs on your phone or computer. We do not receive or store your CV. Applications go from your email straight to the employer.</p></div>""")
+<h2>Your privacy</h2><p>The free tools run on your phone or computer. We do not receive or store your files. Applications go from your email straight to the employer.</p></div>""")
     tool_pages()
-    urls = ["/", "/cv/", "/safety/", "/tools/"] + [f"/tools/{t[0]}/" for t in TOOLS] + [f'/jobs/{j["slug"]}/' for j in jobs if not j["sample"]]
+    urls = ["/", "/safety/", "/tools/", "/tools/photo-editor/"] + [f"/tools/{t[0]}/" for t in TOOLS] + [f'/jobs/{j["slug"]}/' for j in jobs if not j["sample"]]
     (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{SITE}{u}</loc></url>" for u in urls) + "</urlset>")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
     page("404.html", "Not found | Funi Spani", '<h1>That job may have closed</h1><p><a href="/">See open jobs</a></p>')

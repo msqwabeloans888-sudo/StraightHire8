@@ -20,6 +20,9 @@ GTM_HEAD = """<!-- Google Tag Manager -->
 <!-- End Google Tag Manager -->""" % GTM_ID
 GTM_BODY = f'<noscript><iframe src="https://www.googletagmanager.com/ns.html?id={GTM_ID}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>'
 
+# Replace with the "Ask for reviews" link from your Google Business Profile.
+GOOGLE_REVIEW_URL = "https://www.google.com/search?sca_esv=0d4a969c0788d035&sxsrf=AKL5yDi44w4P6e9L3-UyZaTPiWOjIGbNKA:1798325808035&kgmid=/g/11_1gsxs8c&q=Funispani&shem=dlvs1,epsd1,esd2e,ltae,rimspwouoe,sdpie&shndl=30&source=sh/x/loc/uni/m1/1&kgs=4960b6a1471c6331&utm_source=dlvs1,epsd1,esd2e,ltae,rimspwouoe,sdpie,sh/x/loc/uni/m1/1#"
+
 def page(path, title, body, desc="Find jobs and apply yourself. Free, no login.", head=""):
     url = SITE + "/" + path.removesuffix("index.html")
     if path != "404.html":
@@ -38,6 +41,8 @@ def page(path, title, body, desc="Find jobs and apply yourself. Free, no login."
 <script src="/ads.js"></script>
 <footer>Applying is free. Never pay anyone for a job.<br><br><a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy policy</a> · <a href="/terms/">Terms of service</a><br><br>© 2026 funispani<br>Made in Ekurhuleni, South Africa</footer>
 <dialog id="review" aria-labelledby="rtitle"><button type="button" class="x" aria-label="Close">&times;</button><h2 id="rtitle">Rate us</h2>
+<a class="btn" id="greview" href="{e(GOOGLE_REVIEW_URL)}" target="_blank" rel="noopener">Review us on Google</a>
+<p style="text-align:center">Or send us a private message:</p>
 <form data-to="{e(CONTACT_EMAIL)}"><div class="stars"><input type="radio" name="rating" id="s5" value="5" required><label for="s5" title="5 out of 5">&#9733;<span>5 stars</span></label><input type="radio" name="rating" id="s4" value="4" required><label for="s4" title="4 out of 5">&#9733;<span>4 stars</span></label><input type="radio" name="rating" id="s3" value="3" required><label for="s3" title="3 out of 5">&#9733;<span>3 stars</span></label><input type="radio" name="rating" id="s2" value="2" required><label for="s2" title="2 out of 5">&#9733;<span>2 stars</span></label><input type="radio" name="rating" id="s1" value="1" required><label for="s1" title="1 out of 5">&#9733;<span>1 stars</span></label></div>
 <label for="rname">Name (optional)</label><input id="rname" name="name" maxlength="60">
 <label for="rtext">Your review</label><textarea id="rtext" name="review" rows="4" maxlength="1000" required></textarea>

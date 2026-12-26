@@ -1,0 +1,19 @@
+<div class="noprint"><h1>Make your CV</h1><p>Fill this in, then tap Save as PDF. Nothing is sent to us.</p>
+<form id="f">
+<label>Full name<input name="name"></label><label>Phone<input name="phone" type="tel"></label>
+<label>Email<input name="email" type="email"></label><label>Town<input name="town"></label>
+<label>About you<textarea name="about" rows="3"></textarea></label>
+<label>Education<textarea name="education" rows="4"></textarea></label>
+<label>Work experience<textarea name="work" rows="5"></textarea></label>
+<label>Skills and languages<textarea name="skills" rows="3"></textarea></label>
+<label>References<textarea name="refs" rows="3"></textarea></label>
+</form><button class="btn" onclick="window.print()">Save as PDF</button><h2>Preview</h2></div>
+<div id="cv"></div>
+<script>
+const f=document.getElementById("f"),cv=document.getElementById("cv");
+function add(tag,text){if(!text)return;const el=document.createElement(tag);el.textContent=text;el.className="pre";cv.append(el)}
+function draw(){const v=Object.fromEntries(new FormData(f));cv.textContent="";
+add("h1",v.name);add("p",[v.phone,v.email,v.town].filter(Boolean).join(" | "));
+[["About me","about"],["Education","education"],["Work experience","work"],["Skills and languages","skills"],["References","refs"]].forEach(([h,k])=>{if(v[k]){add("h2",h);add("p",v[k])}})}
+f.addEventListener("input",draw);
+</script>

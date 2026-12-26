@@ -44,6 +44,8 @@ for(const t of ["dragover","drop"])addEventListener(t,e=>e.preventDefault());
 drop.ondragover=()=>drop.classList.add("over");drop.ondragleave=()=>drop.classList.remove("over");
 drop.ondrop=e=>{drop.classList.remove("over");choose(e.dataTransfer.files)};
 go.onclick=async()=>{
-document.getElementById("out").replaceChildren();document.getElementById("doc")?.replaceChildren();say("Working...");go.disabled=true;
+document.getElementById("out").replaceChildren();document.getElementById("doc")?.replaceChildren();go.disabled=true;say("");
+try{await window.human?.(go)}catch(e){go.disabled=false;return}
+say("Working...");
 try{await run[tool](picked)}catch(e){console.error(e);say("Could not convert this file. Check that it is the right type and not password protected.")}
 go.disabled=false};

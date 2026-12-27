@@ -43,7 +43,9 @@ def page(path, title, body, desc="Find jobs and apply yourself. Free, no login."
 <dialog id="review" aria-labelledby="rtitle"><button type="button" class="x" aria-label="Close">&times;</button>
 <p class="five" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</p><h2 id="rtitle">Rate us on Google</h2>
 <a class="btn" id="greview" href="{e(GOOGLE_REVIEW_URL)}" target="_blank" rel="noopener">Continue to Google</a>
-<p class="small">You’ll be redirected to Google in a new window to write your review. Funi Spani stays open.</p></dialog><script src="/rate.js"></script></body></html>"""
+<p class="small">You’ll be redirected to Google in a new window to write your review. Funi Spani stays open.</p></dialog><script src="/rate.js"></script>
+<div class="commonninja_component pid-593bf87a-30cb-41b1-b82f-ce63ae728702"></div>
+<script src="https://cdn.commoninja.com/sdk/latest/commonninja.js" defer></script></body></html>"""
     target = OUT / path
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(doc, encoding="utf-8")
@@ -182,6 +184,7 @@ def info_pages():
 <h2>Job applications</h2><p>Applications go from your own email to the employer. We do not receive them. The employer decides how your information is used.</p>
 <h2>Free tools</h2><p>Your files are processed on your own device and are not uploaded to us. The tools download software from cdnjs and jsDelivr, which can see your IP address. If you add a file by URL, your browser contacts that website.</p>
 <h2>Adverts and links</h2><p>Adverts and links open other websites, Gmail or WhatsApp. Their own privacy policies apply. If we add an advertising service that uses cookies, we will update this page first.</p>
+<h2>Cookie notice</h2><p>Our cookie notice is provided by Common Ninja (commoninja.com). Common Ninja can receive your IP address and device details, and may use cookies, including to remember your choice.</p>
 <h2>If you contact us</h2><p>We use your message and contact details only to reply and deal with your request.</p>
 <h2>Your rights</h2><p>Under the Protection of Personal Information Act (POPIA) you may ask what information we hold about you, and ask us to correct or delete it. Use our <a href="/contact/">contact page</a>. You may also complain to the <a href="https://inforegulator.org.za/complaints/">Information Regulator</a>.</p>""")
     add("terms", "Terms of service", "The rules for using Funi Spani.", """

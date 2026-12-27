@@ -35,7 +35,7 @@ def page(path, title, body, desc="Find jobs and apply yourself. Free, no login."
 <link rel="icon" href="/favicon.ico?v=2" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=2"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2"><link rel="manifest" href="/site.webmanifest?v=2"><meta name="theme-color" content="#08402d"><link rel="stylesheet" href="/style.css">{head}</head><body>
 {GTM_BODY}
 <header><a class="logo" href="/"><img src="/logo.png" alt="Funi Spani" width="720" height="263"></a><nav><a href="/">Home</a><a href="/tools/">Free tools</a><a href="/safety/">Stay safe</a><button type="button" id="rate" aria-haspopup="dialog"><img src="/rate-us.png" alt="Rate us" width="240" height="125"></button></nav></header>
-<main>{body}</main>
+<main{"" if path == "index.html" else ' class="center"'}>{body}</main>
 <aside class="ads left" aria-label="Advertisements"><a class="ad" href="https://wa.me/27672840981" target="_blank" rel="sponsored noopener" aria-label="Munchie-Munchie puppet show on WhatsApp"><img src="/ad-puppet.jpg" alt="Munchie-Munchie puppet show"></a><a class="ad" href="https://wa.me/27834646989" target="_blank" rel="sponsored noopener" aria-label="XD Easy on WhatsApp"><img src="/ad-xdeasy.jpg" alt="XD Easy sales and marketing"></a><a class="ad" href="https://www.coverking.co.za" target="_blank" rel="sponsored noopener" aria-label="Cover King website"><img src="/ad-coverking.jpg" alt="Cover King custom seat covers"></a></aside>
 <aside class="ads right" aria-label="Advertisement"><a class="ad" id="slides" href="https://www.beyondstars.co.za" target="_blank" rel="sponsored noopener" aria-label="Beyond Stars wedding photography"><img src="/ad-slide1.jpg" alt="Beyond Stars wedding special" class="on"><img src="/ad-slide2.jpg" alt="Beyond Stars wedding special"><img src="/ad-slide3.jpg" alt="Beyond Stars wedding special"></a></aside>
 <script src="/ads.js"></script>
@@ -79,9 +79,10 @@ def apply_box(j, mail, subject, message, z83):
     gmail = f'https://mail.google.com/mail/?view=cm&fs=1&to={quote(j["email"])}&su={quote(subject)}&body={quote(message)}'
     android = f'intent:{mail[len("mailto:"):]}#Intent;scheme=mailto;package=com.google.android.gm;end'
     ios = f'googlegmail:///co?to={quote(j["email"])}&subject={quote(subject)}&body={quote(message)}'
-    inner = f"""<a class="btn" href="{e(mail)}">Apply</a>
+    app = f'data-android="{e(android)}" data-ios="{e(ios)}" target="_blank" rel="noopener"'
+    inner = f"""<a class="btn" href="{e(gmail)}" {app}>Apply</a>
 <p><b>Your email opens with everything filled in.</b> Attach {need}, then press Send.</p>
-<p>Nothing opened? <a id="gmail" href="{e(gmail)}" data-android="{e(android)}" data-ios="{e(ios)}" target="_blank" rel="noopener">Apply with Gmail</a>, or email <b>{e(j["email"])}</b> with the subject <b>{e(subject)}</b>.</p>"""
+<p>Nothing opened? <a id="gmail" href="{e(gmail)}" {app}>Apply with Gmail</a>, <a href="{e(mail)}">use another email app</a>, or email <b>{e(j["email"])}</b> with the subject <b>{e(subject)}</b>.</p>"""
     if RECAPTCHA_SITE_KEY:
         hidden = base64.b64encode(inner.replace(">Apply</a>", ">Open my email</a>", 1).encode()).decode()
         inner = f'<button type="button" class="btn" id="gate">Apply</button><div id="ways" data-h="{hidden}" hidden></div>'
@@ -89,11 +90,11 @@ def apply_box(j, mail, subject, message, z83):
 {inner}
 </div>
 <script>(window.fixGmail=function(){{
-const a=document.getElementById("gmail"),u=navigator.userAgent;
-if(!a)return;
+const u=navigator.userAgent;
+document.querySelectorAll("#apply a[data-android]").forEach(a=>{{
 const app=/Android/i.test(u)?a.dataset.android:/iPhone|iPad|iPod/i.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?a.dataset.ios:"";
 if(app){{a.href=app;a.removeAttribute("target")}}
-}})();</script>{CAPTCHA}"""
+}})}})();</script>{CAPTCHA}"""
 
 def closing(j):
     if j.get("open_ended") == "yes": return "No closing date given"

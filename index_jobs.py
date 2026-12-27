@@ -1,5 +1,5 @@
 """Tells Google about new, changed and closed job pages. Run after build.py."""
-import hashlib, json, os, re, sys, time, urllib.request
+import hashlib, json, os, re, sys, time, urllib.parse, urllib.request
 from pathlib import Path
 
 SITE = "https://www.funispani.co.za"
@@ -26,6 +26,27 @@ def wait_until_live(jobs):
         time.sleep(20)
     sys.exit("The live site does not match jobs.csv yet. Check the Vercel deployment, then run this again.")
 
+def make_owner(session):
+    """Verifies the service account as an owner of the site, using a file in static/."""
+    prop = "https://www.googleapis.com/webmasters/v3/sites/" + urllib.parse.quote(SITE + "/", safe="")
+    r = session.get(prop, timeout=30)
+    if r.status_code == 200 and r.json().get("permissionLevel") == "siteOwner":
+        print("Search Console check: siteOwner")
+        return
+    api = "https://www.googleapis.com/siteVerification/v1/"
+    site = {"type": "SITE", "identifier": SITE + "/"}
+    r = session.post(api + "token", json={"site": site, "verificationMethod": "FILE"}, timeout=30)
+    if r.status_code != 200:
+        sys.exit(r.text)
+    name = r.json()["token"]
+    r = session.post(api + "webResource?verificationMethod=FILE", json={"site": site}, timeout=30)
+    if r.status_code != 200:
+        print(r.text)
+        sys.exit(f"ADD THIS FILE: static/{name}\nWITH THIS LINE IN IT: google-site-verification: {name}\n"
+                 "Wait for Vercel to deploy, then run this again.")
+    session.put(prop, timeout=30)
+    print("The service account is now a verified owner.")
+
 def main():
     key = os.environ.get("GOOGLE_KEY")
     if not key:
@@ -44,12 +65,8 @@ def main():
     from google.oauth2 import service_account
     from google.auth.transport.requests import AuthorizedSession
     session = AuthorizedSession(service_account.Credentials.from_service_account_info(
-        json.loads(key), scopes=["https://www.googleapis.com/auth/indexing", "https://www.googleapis.com/auth/webmasters"]))
-    # Register the domain under the service account and show the permission it has.
-    prop = "https://www.googleapis.com/webmasters/v3/sites/sc-domain%3Afunispani.co.za"
-    session.put(prop, timeout=30)
-    r = session.get(prop, timeout=30)
-    print("Search Console check:", r.status_code, r.json().get("permissionLevel") or r.json().get("error", {}).get("message"))
+        json.loads(key), scopes=["https://www.googleapis.com/auth/" + x for x in ("indexing", "webmasters", "siteverification")]))
+    make_owner(session)
     failed = False
     for url, kind in changes[:200]:  # default daily limit
         r = session.post("https://indexing.googleapis.com/v3/urlNotifications:publish",

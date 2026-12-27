@@ -1,1 +1,33 @@
-
+name: Tell Google about jobs
+on:
+  push:
+    branches: [main]
+    paths: [jobs.csv, build.py, index_jobs.py]
+  workflow_run:
+    workflows: ["Remove closed jobs"]
+    types: [completed]
+  schedule:
+    - cron: "30 4 * * *"  # 06:30 South African time, catches anything missed
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: index-jobs
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: pip install google-auth==2.35.0 requests==2.32.3
+      - run: python3 build.py
+      - run: python3 index_jobs.py
+        env:
+          GOOGLE_KEY: ${{ secrets.GOOGLE_KEY }}
+      - if: always()
+        run: |
+          [ -f indexed.json ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add indexed.json
+          git diff --cached --quiet || (git commit -m "Record jobs sent to Google" && git pull --rebase && git push)

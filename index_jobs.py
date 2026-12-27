@@ -44,7 +44,12 @@ def main():
     from google.oauth2 import service_account
     from google.auth.transport.requests import AuthorizedSession
     session = AuthorizedSession(service_account.Credentials.from_service_account_info(
-        json.loads(key), scopes=["https://www.googleapis.com/auth/indexing"]))
+        json.loads(key), scopes=["https://www.googleapis.com/auth/indexing", "https://www.googleapis.com/auth/webmasters"]))
+    # Register the domain under the service account and show the permission it has.
+    prop = "https://www.googleapis.com/webmasters/v3/sites/sc-domain%3Afunispani.co.za"
+    session.put(prop, timeout=30)
+    r = session.get(prop, timeout=30)
+    print("Search Console check:", r.status_code, r.json().get("permissionLevel") or r.json().get("error", {}).get("message"))
     failed = False
     for url, kind in changes[:200]:  # default daily limit
         r = session.post("https://indexing.googleapis.com/v3/urlNotifications:publish",

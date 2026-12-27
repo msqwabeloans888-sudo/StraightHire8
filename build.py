@@ -44,7 +44,7 @@ def page(path, title, body, desc="Find jobs and apply yourself. Free, no login."
 <p class="five" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</p><h2 id="rtitle">Rate us on Google</h2>
 <a class="btn" id="greview" href="{e(GOOGLE_REVIEW_URL)}" target="_blank" rel="noopener">Continue to Google</a>
 <p class="small">You’ll be redirected to Google in a new window to write your review. Funi Spani stays open.</p></dialog><script src="/rate.js"></script>
-<div class="commonninja_component pid-593bf87a-30cb-41b1-b82f-ce63ae728702"></div>
+<div class="commonninja_component pid-8f4e94b2-8f3c-4bcd-a4ac-389b53bcbbcf"></div>
 <script src="https://cdn.commoninja.com/sdk/latest/commonninja.js" defer></script></body></html>"""
     target = OUT / path
     target.parent.mkdir(parents=True, exist_ok=True)

@@ -93,6 +93,10 @@ const app=/Android/i.test(u)?a.dataset.android:/iPhone|iPad|iPod/i.test(u)||(/Ma
 if(app){{a.href=app;a.removeAttribute("target")}}
 }})();</script>{CAPTCHA}"""
 
+def closing(j):
+    if j.get("open_ended") == "yes": return "No closing date given"
+    return f'Closes {e(j["closes"])}' + (f' at {e(j["closes_time"])}' if j.get("closes_time") else "")
+
 def job_page(j):
     ref = f' (Ref: {j["reference"]})' if j["reference"] else ""
     subject = j.get("subject") or f'Application: {j["title"]}{ref}'
@@ -107,19 +111,19 @@ def job_page(j):
         notice = '<p class="warn">SAMPLE ONLY. This is not a real job.</p>'
     else:
         data = {"@context": "https://schema.org", "@type": "JobPosting", "title": j["title"],
-                "description": e(j["description"]).replace("\n", "<br>"), "datePosted": j["posted"], "validThrough": f'{j["closes"]}T{time}:00+02:00',
+                "description": e(j["description"]).replace("\n", "<br>"), "datePosted": j["posted"], **({} if j.get("open_ended") == "yes" else {"validThrough": f'{j["closes"]}T{time}:00+02:00'}),
                 "hiringOrganization": {"@type": "Organization", "name": j["company"]},
                 "jobLocation": {"@type": "Place", "address": {"@type": "PostalAddress", "addressLocality": j["location"], "addressRegion": j["province"], "addressCountry": "ZA"}}}
         head = '<script type="application/ld+json">' + json.dumps(data).replace("<", "\\u003c") + "</script>"
     source = f'<p><a href="{e(j["source"])}" rel="nofollow noopener">Read the original advert</a></p>' if j["source"].startswith("https://") else ""
     top = '<p style="text-align:center;margin-top:28px"><a href="#top" class="btn" style="display:inline-block;width:auto;padding:10px 22px">&#8593; Back to top</a></p>' if len(j["description"]) > 900 else ""
     apply = apply_box(j, mail, subject, message, z83)
-    body = f"""{notice}<h1>{e(j["title"])}</h1><p><b>{e(j["company"])}</b><br>{e(j["location"])}, {e(j["province"])}<br>Closes {e(j["closes"])}{" at " + e(j["closes_time"]) if j.get("closes_time") else ""}{e(ref)}</p>
+    body = f"""{notice}<h1>{e(j["title"])}</h1><p><b>{e(j["company"])}</b><br>{e(j["location"])}, {e(j["province"])}<br>{closing(j)}{e(ref)}</p>
 {apply}
 <p class="pre">{e(j["description"])}</p>{source}
 {top}
 <script>if(new Date()>new Date("{j["closes"]}T{time}:00+02:00"))document.getElementById("apply").textContent="This job has closed."</script>"""
-    page(f'jobs/{j["slug"]}/index.html', f'{j["title"]} in {j["location"]} | Funi Spani', body, f'{j["title"]} at {j["company"]} in {j["location"]}, {j["province"]}. Closes {j["closes"]}. Apply yourself by email, free.', head)
+    page(f'jobs/{j["slug"]}/index.html', f'{j["title"]} in {j["location"]} | Funi Spani', body, f'{j["title"]} at {j["company"]} in {j["location"]}, {j["province"]}. {closing(j)}. Apply by email by email, free.', head)
 
 CDN = "https://cdnjs.cloudflare.com/ajax/libs/"
 TOOLS = [("jpg-to-pdf", "jpg", "JPG to PDF", "Turn photos of your documents into one PDF.", ".jpg,.jpeg,.png", "pdf-lib/1.17.1/pdf-lib.min.js"),
@@ -161,8 +165,8 @@ def info_pages():
     def add(slug, title, desc, body):
         page(f"{slug}/index.html", f"{title} | Funi Spani", f'<p><a href="/">&larr; Back home</a></p><h1>{title}</h1>{body}', desc)
     add("about", "About us", "Funi Spani lists jobs in South Africa that you apply for yourself, for free.", """
-<p>Funi Spani is a free job site made in Ekurhuleni, South Africa. We list job adverts so you can apply directly to the employer by email, with no recruiter, login or fee.</p>
-<p>We are not an employer or a recruitment agency. We do not choose who is hired. Always check the original advert before you apply.</p>
+<p>Funi Spani is a free job site made in Ekurhuleni, South Africa. We list job adverts so you can apply by email using the address in the advert, with no login or fee.</p>
+<p>We do not employ people or choose who is hired. Always check the original advert before you apply.</p>
 <p>We also offer free tools for your documents and photos. The site is paid for by adverts.</p>""")
     ways = ""
     if CONTACT_PHONE: ways += f'<p>Call: <a href="tel:+27{CONTACT_PHONE.replace(" ", "")[1:]}">{e(CONTACT_PHONE)}</a></p>'
@@ -182,7 +186,7 @@ def info_pages():
 <h2>Your rights</h2><p>Under the Protection of Personal Information Act (POPIA) you may ask what information we hold about you, and ask us to correct or delete it. Use our <a href="/contact/">contact page</a>. You may also complain to the <a href="https://inforegulator.org.za/complaints/">Information Regulator</a>.</p>""")
     add("terms", "Terms of service", "The rules for using Funi Spani.", """
 <p>Last updated: 26 December 2026. By using this website you accept these terms.</p>
-<h2>Our service</h2><p>Funi Spani lists job adverts and offers free tools. We are not the employer or a recruiter. We do not promise that you will get an interview or a job.</p>
+<h2>Our service</h2><p>Funi Spani lists job adverts and offers free tools. We are not the employer and we do not choose who is hired. We do not promise that you will get an interview or a job.</p>
 <h2>Job information</h2><p>We take adverts from other sources. They may contain mistakes, change or close early. Check the original advert. Never pay anyone for a job.</p>
 <h2>Free tools</h2><p>The tools are provided as they are. Keep your original files and check the results before you use them. Only edit files and logos that you have the right to use.</p>
 <h2>Adverts</h2><p>Advertisers are responsible for their own offers. An advert on this site is not our recommendation.</p>
@@ -190,7 +194,7 @@ def info_pages():
 <h2>Liability</h2><p>As far as the law allows, we are not liable for loss caused by using this site. Nothing here removes rights that the law gives you.</p>
 <h2>Changes and law</h2><p>We may update these terms. South African law applies. Questions: <a href="/contact/">contact us</a>.</p>""")
 
-CATEGORIES = [("Health & nursing", r"nurs|clinical|health|medical"), ("Education", r"lecturer|teacher|educat|tutor"),
+CATEGORIES = [("Creative & advertising", r"design|creative|account (manager|director)|paid media"), ("Health & nursing", r"nurs|clinical|health|medical"), ("Education", r"lecturer|teacher|educat|tutor"),
     ("Human resources", r"human resource|\bhr|\bhrm"), ("Finance & supply chain", r"financ|account|supply chain|procurement|provisioning|asset"),
     ("Marketing & events", r"marketing|communication|events|customer"), ("IT", r"\bit\b|software|developer|data|systems")]
 
@@ -208,12 +212,12 @@ def main():
     for j in jobs:
         job_page(j)
         tag = '<em>SAMPLE</em> ' if j["sample"] else ""
-        items += f'<li data-p="{e(j["province"])}" data-t="{e(j["location"])}" data-g="{e(category(j["title"]))}" data-d="{j["posted"]}" data-c="{j["closes"]}" data-s="{e(" ".join(j["description"].lower().split()))}">{tag}<a href="/jobs/{j["slug"]}/">{e(j["title"])}</a><br>{e(j["company"])} · {e(j["location"])} · closes {j["closes"]}</li>'
+        items += f'<li data-p="{e(j["province"])}" data-t="{e(j["location"])}" data-g="{e(category(j["title"]))}" data-d="{j["posted"]}" data-c="{j["closes"]}" data-s="{e(" ".join(j["description"].lower().split()))}">{tag}<a href="/jobs/{j["slug"]}/">{e(j["title"])}</a><br>{e(j["company"])} · {e(j["location"])} · {closing(j).replace("Closes", "closes")}</li>'
     provinces = choices([j["province"] for j in jobs], "All provinces")
     towns = choices([j["location"] for j in jobs], "All towns")
     cats = choices([category(j["title"]) for j in jobs], "All categories")
     page("index.html", "Funi Spani | Find a job and apply yourself", f"""<div id="stick"><div id="banner" data-slides><div class="hero on"><h1>Find a job. Apply yourself.</h1>
-<p>No recruiter, no login, no fees.</p></div>
+<p>No login, no fees.</p></div>
 <a class="bn" href="https://www.beyondstars.co.za" target="_blank" rel="sponsored noopener"><img src="/bn-wedding.jpg" alt="Beyond Stars wedding photography"></a><a class="bn" href="https://wa.me/27834646989" target="_blank" rel="sponsored noopener"><img src="/bn-xdeasy.jpg" alt="XD Easy on WhatsApp"></a><a class="bn" href="https://wa.me/27672840981" target="_blank" rel="sponsored noopener"><img src="/bn-puppet.jpg" alt="Munchie-Munchie puppet show on WhatsApp"></a><a class="bn" href="https://www.coverking.co.za" target="_blank" rel="sponsored noopener"><img src="/bn-coverking.jpg" alt="Cover King custom seat covers"></a></div>
 <input id="q" type="search" placeholder="Job title, skill, company or town" aria-label="Search jobs">
 <details id="refine"><summary>Refine your search</summary><div class="filters">

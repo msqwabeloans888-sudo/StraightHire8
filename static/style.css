@@ -63,3 +63,4 @@ body:has(#stick) header{position:sticky;top:0;z-index:7}
 #stick #banner{margin-bottom:8px}#stick #q{margin:0 0 4px}#stick #refine{margin:0}#stick .filters{max-height:32vh;overflow-y:auto}
 body.typing header,body.typing #stick{position:static}}
 .center .pre{white-space:pre-line}#doc{text-align:left}
+#edit .btn[aria-pressed="true"]{background:var(--gold);color:var(--ink)}

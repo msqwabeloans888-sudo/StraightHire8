@@ -138,6 +138,8 @@ PHOTO = """<div class="center"><p><a href="/">&larr; Back home</a> &nbsp;·&nbsp
 <input type="file" id="file" accept="image/*" hidden><input type="file" id="logofile" accept="image/*" hidden>
 <div id="edit" hidden><canvas id="view"></canvas>
 <div class="row"><button class="btn" id="bg">AI: remove background</button><button class="btn" id="rotate">Rotate</button><button class="btn" id="addlogo">Add logo</button><button class="btn" id="nologo">Remove logo</button></div>
+<div class="row"><button class="btn" id="erase" aria-pressed="false">Erase</button><button class="btn" id="restore" aria-pressed="false">Restore</button></div>
+<label>Brush size<input type="range" id="brush" min="2" max="20" value="6"></label>
 <label><input type="checkbox" id="auto"> Auto enhance</label> <label><input type="checkbox" id="white"> White background</label>
 <label>Brightness<input type="range" id="bright" min="-80" max="80" value="0"></label><label>Contrast<input type="range" id="contrast" min="-50" max="80" value="0"></label><label>Colour<input type="range" id="sat" min="0" max="200" value="100"></label><label>Logo size<input type="range" id="size" min="5" max="90" value="25"></label><label>Logo strength<input type="range" id="fade" min="10" max="100" value="100"></label>
 <button class="btn" id="save">Save to my phone</button><div class="row"><button class="btn" id="reset">Reset</button><button class="btn" id="new">New photo</button></div></div>
@@ -183,7 +185,7 @@ def info_pages():
 <p>Last updated: 27 December 2026. Funi Spani, Ekurhuleni, South Africa, runs this website.</p>
 <h2>What we collect</h2><p>There are no accounts or sign-up forms. {cookies} Our hosting company may log technical details such as your IP address, browser and pages visited, to run and protect the site.</p>
 <h2>Job applications</h2><p>Applications go from your own email to the employer. We do not receive them. The employer decides how your information is used.</p>
-<h2>Free tools</h2><p>Your files are processed on your own device and are not uploaded to us. The tools download software from cdnjs and jsDelivr, which can see your IP address. If you add a file by URL, your browser contacts that website.</p>
+<h2>Free tools</h2><p>Your files are processed on your own device and are not uploaded to us. The tools download software from cdnjs and jsDelivr, and the background remover downloads its AI model from Hugging Face. These services can see your IP address. If you add a file by URL, your browser contacts that website.</p>
 <h2>Adverts and links</h2><p>Adverts and links open other websites, Gmail or WhatsApp. Their own privacy policies apply. If we add an advertising service that uses cookies, we will update this page first.</p>
 <h2>Cookie notice</h2><p>Our cookie notice is provided by Common Ninja (commoninja.com). Common Ninja can receive your IP address and device details, and may use cookies, including to remember your choice.</p>
 <h2>If you contact us</h2><p>We use your message and contact details only to reply and deal with your request.</p>

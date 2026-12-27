@@ -9,4 +9,4 @@ await new Promise(ok=>grecaptcha.render(slot,{sitekey:key,size:innerWidth<360?"c
 const b=document.getElementById("gate");if(b)b.onclick=async()=>{b.disabled=true;
 try{await human(b)}catch(e){b.disabled=false;return}
 const w=document.getElementById("ways");w.innerHTML=new TextDecoder().decode(Uint8Array.from(atob(w.dataset.h),c=>c.charCodeAt(0)));
-b.remove();w.hidden=false;window.fixGmail?.();location.href=w.querySelector("a.btn").href}})();
+b.remove();w.hidden=false;window.fixGmail?.();const a=w.querySelector("a.btn");a.target?window.open(a.href,"_blank","noopener"):location.href=a.href}})();

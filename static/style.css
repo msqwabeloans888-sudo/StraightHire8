@@ -62,3 +62,4 @@ body:has(#stick) header{position:sticky;top:0;z-index:7}
 #stick{position:sticky;top:var(--head,160px);z-index:6;background:var(--bg);margin:0 -16px;padding:8px 16px 4px}
 #stick #banner{margin-bottom:8px}#stick #q{margin:0 0 4px}#stick #refine{margin:0}#stick .filters{max-height:32vh;overflow-y:auto}
 body.typing header,body.typing #stick{position:static}}
+.center .pre{white-space:pre-line}#doc{text-align:left}

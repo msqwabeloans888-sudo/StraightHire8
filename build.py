@@ -107,7 +107,8 @@ if(app){{a.href=app;a.removeAttribute("target")}}
 
 def closing(j):
     if j.get("open_ended") == "yes": return "No closing date given"
-    return f'Closes {e(j["closes"])}' + (f' at {e(j["closes_time"])}' if j.get("closes_time") else "")
+    d = dt.date.fromisoformat(j["closes"])  # shown in words, e.g. 4 January 2027
+    return f'Closes {d.day} {d:%B %Y}' + (f' at {e(j["closes_time"])}' if j.get("closes_time") else "")
 
 def job_page(j):
     ref = f' (Ref: {j["reference"]})' if j["reference"] else ""

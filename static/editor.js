@@ -1,4 +1,4 @@
-const $=id=>document.getElementById(id),AI=["https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js","https://unpkg.com/@huggingface/transformers@3.8.1/dist/transformers.min.js"];
+const $=id=>document.getElementById(id),AI=["/ai/transformers.min.js","https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js","https://unpkg.com/@huggingface/transformers@3.8.1/dist/transformers.min.js"];
 const view=$("view"),say=t=>$("msg").textContent=t;
 let src,cut,base,logo,pos={x:.82,y:.85},name="photo",jpg=true,brush="",last;
 const models={};
@@ -47,7 +47,9 @@ progress_callback:p=>{if(p.status==="progress"&&p.file.endsWith(".onnx"))say(`Do
 async function cutout(lib,best,image){const run=await model(lib,best);say("Removing the background. The screen may pause for a moment...");
 return [].concat(await run(image))[0].toCanvas()}
 $("bg").onclick=async()=>{$("bg").disabled=true;say("Starting the AI...");
-try{const lib=await import(AI[0]).catch(()=>import(AI[1])),from=src,k=Math.min(1,2048/Math.max(from.width,from.height)),small=make(Math.round(from.width*k),Math.round(from.height*k));
+try{let lib,failed;for(const url of AI){try{lib=await import(url);lib.env.backends.onnx.wasm.wasmPaths=new URL(".",new URL(url,location.href)).href;break}catch(e){failed=e}}
+if(!lib)throw failed;
+const from=src,k=Math.min(1,2048/Math.max(from.width,from.height)),small=make(Math.round(from.width*k),Math.round(from.height*k));
 small.getContext("2d").drawImage(from,0,0,small.width,small.height);const image=small.toDataURL("image/png");
 let gpu=false;try{gpu=!!(await navigator.gpu?.requestAdapter())?.features.has("shader-f16")}catch(e){}
 let result;try{result=await cutout(lib,gpu,image)}catch(e){if(!gpu)throw e;console.error(e);result=await cutout(lib,false,image)}

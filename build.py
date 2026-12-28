@@ -37,7 +37,7 @@ def page(path, title, body, desc="Find jobs and apply yourself. Free, no login."
 <title>{e(title)}</title><meta name="description" content="{e(desc)}">
 <link rel="icon" href="/favicon.ico?v=2" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=2"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2"><link rel="manifest" href="/site.webmanifest?v=2"><meta name="theme-color" content="#08402d"><link rel="stylesheet" href="/style.css">{head}</head><body>
 {GTM_BODY}
-<header><a class="logo" href="/"><img src="/logo.png" alt="Funi Spani" width="720" height="263"></a><nav><a href="/">Home</a><a href="/tools/">Free tools</a><a href="/safety/">Stay safe</a><button type="button" id="rate" aria-haspopup="dialog"><img src="/rate-us.png" alt="Rate us" width="240" height="125"></button></nav></header>
+<header><a class="logo" href="/"><img src="/logo.png" alt="Funi Spani" width="720" height="263"></a><nav><a href="/">Home</a><a href="/tools/">Free tools</a><a href="/tips/">Job tips</a><a href="/safety/">Stay safe</a><button type="button" id="rate" aria-haspopup="dialog"><img src="/rate-us.png" alt="Rate us" width="240" height="125"></button></nav></header>
 <main{"" if path == "index.html" else ' class="center"'}>{body}</main>
 <aside class="ads left" aria-label="Advertisements"><a class="ad" href="https://wa.me/27672840981" target="_blank" rel="sponsored noopener" aria-label="Munchie-Munchie puppet show on WhatsApp"><img src="/ad-puppet.jpg" alt="Munchie-Munchie puppet show"></a><a class="ad" href="https://wa.me/27834646989" target="_blank" rel="sponsored noopener" aria-label="XD Easy on WhatsApp"><img src="/ad-xdeasy.jpg" alt="XD Easy sales and marketing"></a><a class="ad" href="https://www.coverking.co.za" target="_blank" rel="sponsored noopener" aria-label="Cover King website"><img src="/ad-coverking.jpg" alt="Cover King custom seat covers"></a></aside>
 <aside class="ads right" aria-label="Advertisement"><a class="ad" id="slides" href="https://www.beyondstars.co.za" target="_blank" rel="sponsored noopener" aria-label="Beyond Stars wedding photography"><img src="/ad-slide1.jpg" alt="Beyond Stars wedding special" class="on"><img src="/ad-slide2.jpg" alt="Beyond Stars wedding special"><img src="/ad-slide3.jpg" alt="Beyond Stars wedding special"></a></aside>
@@ -236,6 +236,42 @@ def ai_files():
     except (OSError, ValueError, KeyError, tarfile.TarError) as err:
         print(f"AI files not added, the editor will use outside servers: {err}")
 
+# Job tips: every .txt file in posts/ is one post. Line 1 is the title, line 2 the date (YYYY-MM-DD).
+def rich(text):
+    return re.sub(r"(https://[^\s<]*[^\s<.,)])", r'<a href="\1">\1</a>', e(text))
+
+def block(b):
+    if b.startswith("## "): return f"<h2>{e(b[3:])}</h2>"
+    if b.startswith("image:"):
+        name, _, alt = b[6:].partition("|")
+        if not (ROOT / "posts" / "images" / name.strip()).is_file():
+            print(f"Picture not found: {name.strip()}"); return ""
+        return f'<img class="post-img" src="/blog-img/{quote(name.strip())}" alt="{e(alt.strip())}" loading="lazy" decoding="async">'
+    if b.startswith("- "): return "<ul>" + "".join(f"<li>{rich(x.lstrip('- '))}</li>" for x in b.splitlines()) + "</ul>"
+    return f"<p>{rich(b)}</p>"
+
+def tips_pages():
+    if (ROOT / "posts" / "images").is_dir(): shutil.copytree(ROOT / "posts" / "images", OUT / "blog-img")
+    posts = []
+    for f in (ROOT / "posts").glob("*.txt"):
+        try:
+            title, date, body = f.read_text(encoding="utf-8-sig").replace("\r\n", "\n").split("\n", 2)
+            d = dt.date.fromisoformat(date.strip())
+        except ValueError:
+            print(f"Post skipped, check its first two lines: {f.name}"); continue
+        slug = re.sub(r"[^a-z0-9]+", "-", f.stem.lower()).strip("-")
+        blocks = [b.strip() for b in re.split(r"\n\s*\n", body) if b.strip()]
+        posts.append((d, slug, title.strip(), blocks))
+    items = ""
+    for d, slug, title, blocks in sorted(posts, reverse=True):
+        when = f"{d.day} {d:%B %Y}"
+        intro = next((b for b in blocks if not b.startswith(("## ", "- ", "image:"))), title)
+        pic = next((block(b) for b in blocks if b.startswith("image:")), "")
+        items += f'<li>{pic}<a href="/tips/{slug}/">{e(title)}</a><br><small>{when}</small></li>'
+        page(f"tips/{slug}/index.html", f"{title} | Funi Spani", f'<h1>{e(title)}</h1><p><small>{when}</small></p>' + "".join(map(block, blocks)), intro[:155])
+    page("tips/index.html", "Job tips | Funi Spani", f'<h1>Job tips</h1><ul class="tips">{items}</ul>', "Simple guides on applying for jobs in South Africa.")
+    return ["/tips/"] + [f"/tips/{p[1]}/" for p in posts]
+
 def main():
     shutil.rmtree(OUT, ignore_errors=True)
     shutil.copytree(ROOT / "static", OUT)
@@ -271,7 +307,7 @@ def main():
 <h2>Your privacy</h2><p>The free tools run on your phone or computer. We do not receive or store your files. Applications go from your email straight to the employer.</p></div>""")
     tool_pages()
     info_pages()
-    urls = ["/about/", "/contact/", "/privacy/", "/terms/", "/", "/safety/", "/tools/", "/tools/photo-editor/"] + [f"/tools/{t[0]}/" for t in TOOLS] + [f'/jobs/{j["slug"]}/' for j in jobs if not j["sample"]]
+    urls = ["/about/", "/contact/", "/privacy/", "/terms/", "/", "/safety/", "/tools/", "/tools/photo-editor/"] + tips_pages() + [f"/tools/{t[0]}/" for t in TOOLS] + [f'/jobs/{j["slug"]}/' for j in jobs if not j["sample"]]
     (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{SITE}{u}</loc></url>" for u in urls) + "</urlset>")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
     page("404.html", "Not found | Funi Spani", '<h1>That job may have closed</h1><p><a href="/">See open jobs</a></p>')

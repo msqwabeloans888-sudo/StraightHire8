@@ -75,3 +75,4 @@ body.typing header,body.typing #stick{position:static}}
 #cookie-tab img{display:block;width:100%;height:100%;filter:drop-shadow(0 2px 4px #0006);animation:spin 8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){#cookie-tab img{animation:none}}
 #cookies{padding-left:84px}body{padding-bottom:72px}@media print{#cookie-tab{display:none}body{padding-bottom:0}}
+.post-img{display:block;max-width:100%;height:auto;margin:14px auto;border-radius:12px}.tips{list-style:none;padding:0}.tips li{margin:0 0 22px}.tips .post-img{max-height:180px}

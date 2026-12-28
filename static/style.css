@@ -76,3 +76,18 @@ body.typing header,body.typing #stick{position:static}}
 @keyframes spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){#cookie-tab img{animation:none}}
 #cookies{padding-left:84px}body{padding-bottom:72px}@media print{#cookie-tab{display:none}body{padding-bottom:0}}
 .post-img{display:block;max-width:100%;height:auto;margin:14px auto;border-radius:12px}.tips{list-style:none;padding:0}.tips li{margin:0 0 22px}.tips .post-img{max-height:180px}
+@media screen and (max-width:600px){#rate{display:block;margin:8px auto 0}}
+@font-face{font-family:"Titan One";src:url(/titan-one.woff2) format("woff2");font-display:swap}
+.brand{font-family:"Titan One",system-ui,sans-serif;font-weight:400;font-style:oblique 10deg;color:#ffc21a;text-shadow:-2px -2px 0 #111,2px -2px 0 #111,-2px 2px 0 #111,2px 2px 0 #111,0 3px 0 #111,-2px 0 0 #111,2px 0 0 #111,0 -2px 0 #111}
+/* job name cards: blue, green, yellow images, repeating */
+#list li,#list li:hover,#list li:active,#list li:focus-within,#list li.picked,.tips li{--card:url(/card-blue.png);--text:#fff;position:relative;isolation:isolate;background:none;border:0;border-radius:0;box-shadow:none;padding:18px 22px 36px;margin:0 0 8px;text-align:center;color:var(--text)}
+#list li::before,.tips li::before{content:"";position:absolute;inset:0;z-index:-1;border-style:solid;border-width:45px 50px 26px 45px;border-image:var(--card) 150 165 85 150 fill stretch;pointer-events:none}
+#list li:nth-child(3n+2),.tips li:nth-child(3n+2){--card:url(/card-green.png)}
+#list li:nth-child(3n),.tips li:nth-child(3n){--card:url(/card-yellow.png);--text:#000}
+/* keep the colours alternating while jobs are filtered */
+#list li:nth-child(n of :not([hidden])){--card:url(/card-blue.png);--text:#fff}
+#list li:nth-child(3n+2 of :not([hidden])){--card:url(/card-green.png);--text:#fff}
+#list li:nth-child(3n of :not([hidden])){--card:url(/card-yellow.png);--text:#000}
+#list li a,#list li:hover a,#list li:active a,#list li:focus-within a,#list li.picked a,.tips li a{color:var(--text)}
+.tips a{font-family:"Titan One",system-ui,sans-serif;font-size:1.35rem;line-height:1.25;font-style:oblique 10deg;text-decoration:none}
+.tips .post-img{margin-top:0}

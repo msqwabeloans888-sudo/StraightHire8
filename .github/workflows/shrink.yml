@@ -1,0 +1,28 @@
+name: Shrink blog pictures
+on:
+  push:
+    paths: ["posts/images/**"]
+permissions:
+  contents: write
+jobs:
+  shrink:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow==11.0.0
+      - run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageOps
+          for f in Path("posts/images").iterdir():
+              if f.suffix.lower() not in (".jpg", ".jpeg", ".png") or f.stat().st_size < 200_000: continue
+              im = ImageOps.exif_transpose(Image.open(f)); im.thumbnail((1000, 1000))
+              if f.suffix.lower() == ".png": im.save(f, optimize=True)
+              else: im.convert("RGB").save(f, quality=75, optimize=True)
+              print(f.name, f.stat().st_size)
+          PY
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add posts/images
+          git diff --cached --quiet || (git commit -m "Shrink blog pictures" && git push)

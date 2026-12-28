@@ -1,5 +1,7 @@
 const $=id=>document.getElementById(id),AI=["/ai/transformers.min.js","https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js","https://unpkg.com/@huggingface/transformers@3.8.1/dist/transformers.min.js"];
 const view=$("view"),say=t=>$("msg").textContent=t;
+// Progress shows on top of the faded picture while the AI is working.
+const work=t=>{$("busy").textContent=t;$("stage").className=t?"busy":""};
 let src,cut,base,logo,pos={x:.82,y:.85},name="photo",jpg=true,brush="",last;
 const models={};
 const make=(w,h)=>Object.assign(document.createElement("canvas"),{width:w,height:h});
@@ -43,10 +45,10 @@ $("rotate").onclick=()=>{src=turn(src);if(cut)cut=turn(cut);adjust()};
 function model(lib,best){const k=best?"best":"small";return models[k]||=lib.pipeline("background-removal",
 best?"studioludens/birefnet-lite-512":"Orangebot/ormbg-ONNX",
 {...(best?{device:"webgpu",dtype:"fp16",revision:"4a3c40c36c94093cc1e724d9ea428b8fa4b57dc7"}:{device:"wasm",dtype:"uint8"}),
-progress_callback:p=>{if(p.status==="progress"&&p.file.endsWith(".onnx"))say(`Downloading the AI (first time only): ${Math.round(p.progress)}%`)}}).catch(e=>{delete models[k];throw e})}
-async function cutout(lib,best,image){const run=await model(lib,best);say("Removing the background. The screen may pause for a moment...");
+progress_callback:p=>{if(p.status==="progress"&&p.file.endsWith(".onnx"))work(`Downloading the AI (first time only): ${Math.round(p.progress)}%`)}}).catch(e=>{delete models[k];throw e})}
+async function cutout(lib,best,image){const run=await model(lib,best);work("Removing the background. The screen may pause for a moment...");await new Promise(r=>setTimeout(r,60));
 return [].concat(await run(image))[0].toCanvas()}
-$("bg").onclick=async()=>{$("bg").disabled=true;say("Starting the AI...");
+$("bg").onclick=async()=>{$("bg").disabled=true;say("");work("Starting the AI...");
 try{let lib,failed;for(const url of AI){try{lib=await import(url);lib.env.backends.onnx.wasm.wasmPaths=new URL(".",new URL(url,location.href)).href;break}catch(e){failed=e}}
 if(!lib)throw failed;
 const from=src,k=Math.min(1,2048/Math.max(from.width,from.height)),small=make(Math.round(from.width*k),Math.round(from.height*k));
@@ -60,7 +62,7 @@ const img=mx.getImageData(0,0,m.width,m.height),d=img.data;for(let i=3;i<d.lengt
 const out=make(from.width,from.height),x=out.getContext("2d");x.drawImage(from,0,0);x.globalCompositeOperation="destination-in";x.drawImage(m,0,0,out.width,out.height);
 cut=out;adjust();say("Background removed. Use Erase or Restore to tidy the edges.")}
 catch(e){console.error(e);say("Background removal did not work: "+String(e.message||e).slice(0,120))}
-finally{$("bg").disabled=false}};
+finally{work("");$("bg").disabled=false}};
 $("reset").onclick=()=>{setBrush("");cut=logo=null;$("auto").checked=false;$("white").checked=false;for(const id of ["bright","contrast"])$(id).value=0;$("sat").value=100;adjust();say("")};
 $("new").onclick=()=>{$("reset").click();$("file").value="";$("edit").hidden=true;$("drop").hidden=false};
 $("save").onclick=()=>{const png=!jpg||(cut&&!$("white").checked),type=png?"image/png":"image/jpeg";

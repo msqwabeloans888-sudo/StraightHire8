@@ -65,7 +65,7 @@ def load():
             try:
                 for k in ("title", "company", "location", "province", "description", "email", "posted", "closes"):
                     if not j[k]: raise ValueError(f"missing {k}")
-                if not re.fullmatch(r"[^@\s?&]+@[^@\s?&]+\.[^@\s?&]+", j["email"]): raise ValueError("bad email")
+                if not re.fullmatch(r"[^@\s?&]+@[^@\s?&]+\.[^@\s?&]+|https://\S+", j["email"]): raise ValueError("bad email")
                 j["sample"] = j["sample"].lower() == "yes"
                 if not j["sample"] and j["source"] != "direct" and not j["source"].startswith("https://"): raise ValueError("source must be an https link to the advert")
                 closes = dt.date.fromisoformat(j["closes"]); dt.date.fromisoformat(j["posted"])
@@ -82,6 +82,8 @@ RECAPTCHA_SITE_KEY = "6LfpzFEuAAAAAPYtj8ZApPZZm2B9j_E3ejXKbZIu"
 CAPTCHA = f'<script src="/captcha.js" data-key="{e(RECAPTCHA_SITE_KEY)}"></script>' if RECAPTCHA_SITE_KEY else ""
 
 def apply_box(j, mail, subject, message, z83):
+    if j["email"].startswith("https://"):  # online applications only: an https link sits in the email column
+        return f'<div id="apply"><a class="btn" href="{e(j["email"])}" target="_blank" rel="noopener">Apply online</a><p>This employer only accepts online applications. You may need to create a free account on their site.</p></div>'
     need = 'your CV and a completed, signed <a href="/Z83-form.pdf" download>Z83 form (download PDF)</a>' if z83 else "your CV"
     gmail = f'https://mail.google.com/mail/?view=cm&fs=1&to={quote(j["email"])}&su={quote(subject)}&body={quote(message)}'
     android = f'intent:{mail[len("mailto:"):]}#Intent;scheme=mailto;package=com.google.android.gm;end'
@@ -133,7 +135,7 @@ def job_page(j):
 <p class="pre">{e(j["description"])}</p>{source}
 {top}
 <script>if(new Date()>new Date("{j["closes"]}T{time}:00+02:00"))document.getElementById("apply").textContent="This job has closed."</script>"""
-    page(f'jobs/{j["slug"]}/index.html', f'{j["title"]} in {j["location"]} | Funi Spani', body, f'{j["title"]} at {j["company"]} in {j["location"]}, {j["province"]}. {closing(j)}. Apply by email by email, free.', head)
+    page(f'jobs/{j["slug"]}/index.html', f'{j["title"]} in {j["location"]} | Funi Spani', body, f'{j["title"]} at {j["company"]} in {j["location"]}, {j["province"]}. {closing(j)}. Apply yourself, free.', head)
 
 CDN = "https://cdnjs.cloudflare.com/ajax/libs/"
 TOOLS = [("jpg-to-pdf", "jpg", "JPG to PDF", "Turn photos of your documents into one PDF.", ".jpg,.jpeg,.png", "pdf-lib/1.17.1/pdf-lib.min.js"),

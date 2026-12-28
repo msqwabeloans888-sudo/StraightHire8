@@ -37,12 +37,12 @@ def page(path, title, body, desc="Find jobs and apply yourself. Free, no login."
 <title>{e(title)}</title><meta name="description" content="{e(desc)}">
 <link rel="icon" href="/favicon.ico?v=2" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=2"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2"><link rel="manifest" href="/site.webmanifest?v=2"><meta name="theme-color" content="#08402d"><link rel="stylesheet" href="/style.css">{head}</head><body>
 {GTM_BODY}
-<header><a class="logo" href="/"><img src="/logo.png" alt="Funi Spani" width="720" height="263"></a><nav><a href="/">Home</a><a href="/tools/">Free tools</a><a href="/tips/">Job tips</a><a href="/safety/">Stay safe</a><button type="button" id="rate" aria-haspopup="dialog"><img src="/rate-us.png" alt="Rate us" width="240" height="125"></button></nav></header>
+<header><a class="logo" href="/"><img src="/logo.png" alt="Funi Spani" width="720" height="263"></a><nav><a href="/">Home</a><a href="/tools/">Free tools</a><a href="/tips/">Job tips</a><button type="button" id="rate" aria-haspopup="dialog"><img src="/rate-us.png" alt="Rate us" width="240" height="125"></button></nav></header>
 <main{"" if path == "index.html" else ' class="center"'}>{body}</main>
 <aside class="ads left" aria-label="Advertisements"><a class="ad" href="https://wa.me/27672840981" target="_blank" rel="sponsored noopener" aria-label="Munchie-Munchie puppet show on WhatsApp"><img src="/ad-puppet.jpg" alt="Munchie-Munchie puppet show"></a><a class="ad" href="https://wa.me/27834646989" target="_blank" rel="sponsored noopener" aria-label="XD Easy on WhatsApp"><img src="/ad-xdeasy.jpg" alt="XD Easy sales and marketing"></a><a class="ad" href="https://www.coverking.co.za" target="_blank" rel="sponsored noopener" aria-label="Cover King website"><img src="/ad-coverking.jpg" alt="Cover King custom seat covers"></a></aside>
 <aside class="ads right" aria-label="Advertisement"><a class="ad" id="slides" href="https://www.beyondstars.co.za" target="_blank" rel="sponsored noopener" aria-label="Beyond Stars wedding photography"><img src="/ad-slide1.jpg" alt="Beyond Stars wedding special" class="on"><img src="/ad-slide2.jpg" alt="Beyond Stars wedding special"><img src="/ad-slide3.jpg" alt="Beyond Stars wedding special"></a></aside>
 <script src="/ads.js"></script>
-<footer>Applying is free. Never pay anyone for a job.<br><br><a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy policy</a> · <a href="#" id="cookie-settings">Cookie settings</a> · <a href="/terms/">Terms of service</a><br><br>© 2026 funispani<br>Made in Ekurhuleni, South Africa</footer>
+<footer>Applying is free. Never pay anyone for a job.<br><br><a href="/safety/">Stay safe</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy policy</a> · <a href="#" id="cookie-settings">Cookie settings</a> · <a href="/terms/">Terms of service</a><br><br>© 2026 funispani<br>Made in Ekurhuleni, South Africa</footer>
 <dialog id="review" aria-labelledby="rtitle"><button type="button" class="x" aria-label="Close">&times;</button>
 <p class="five" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</p><h2 id="rtitle">Rate us on Google</h2>
 <a class="btn" id="greview" href="{e(GOOGLE_REVIEW_URL)}" target="_blank" rel="noopener">Continue to Google</a>
@@ -82,6 +82,8 @@ RECAPTCHA_SITE_KEY = "6LfpzFEuAAAAAPYtj8ZApPZZm2B9j_E3ejXKbZIu"
 CAPTCHA = f'<script src="/captcha.js" data-key="{e(RECAPTCHA_SITE_KEY)}"></script>' if RECAPTCHA_SITE_KEY else ""
 
 def apply_box(j, mail, subject, message, z83):
+    if j["email"].startswith("https://za.jooble.org/") or j["email"].startswith("https://jooble.org/"):
+        return f'<div id="apply"><a class="btn" href="{e(j["email"])}" target="_blank" rel="nofollow noopener">View on Jooble</a><p>Read the full advert and apply from there.</p></div>'
     if j["email"].startswith("https://"):  # online applications only: an https link sits in the email column
         return f'<div id="apply"><a class="btn" href="{e(j["email"])}" target="_blank" rel="noopener">Apply online</a><p>This employer only accepts online applications. You may need to create a free account on their site.</p></div>'
     need = 'your CV and a completed, signed <a href="/Z83-form.pdf" download>Z83 form (download PDF)</a>' if z83 else "your CV"
@@ -122,7 +124,7 @@ def job_page(j):
     if j["sample"]:
         head = '<meta name="robots" content="noindex">'
         notice = '<p class="warn">SAMPLE ONLY. This is not a real job.</p>'
-    else:
+    elif "jooble.org/" not in j["source"]:
         data = {"@context": "https://schema.org", "@type": "JobPosting", "title": j["title"],
                 "description": e(j["description"]).replace("\n", "<br>"), "datePosted": j["posted"], **({} if j.get("open_ended") == "yes" else {"validThrough": f'{j["closes"]}T{time}:00+02:00'}),
                 "hiringOrganization": {"@type": "Organization", "name": j["company"]},
@@ -268,7 +270,7 @@ def tips_pages():
         intro = next((b for b in blocks if not b.startswith(("## ", "- ", "image:"))), title)
         pic = next((block(b) for b in blocks if b.startswith("image:")), "")
         items += f'<li>{pic}<a href="/tips/{slug}/">{e(title)}</a><br><small>{when}</small></li>'
-        page(f"tips/{slug}/index.html", f"{title} | Funi Spani", f'<h1>{e(title)}</h1><p><small>{when}</small></p>' + "".join(map(block, blocks)) + '<a class="btn" href="/tips/">MORE POSTS</a>', intro[:155])
+        page(f"tips/{slug}/index.html", f"{title} | Funi Spani", f'<h1>{e(title)}</h1><p><small>{when}</small></p>' + "".join(map(block, blocks)), intro[:155])
     page("tips/index.html", "Job tips | Funi Spani", f'<h1>Job tips</h1><ul class="tips">{items}</ul>', "Simple guides on applying for jobs in South Africa.")
     return ["/tips/"] + [f"/tips/{p[1]}/" for p in posts]
 

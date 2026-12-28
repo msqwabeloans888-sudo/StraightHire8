@@ -9,6 +9,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 grab_gauteng.py
+      - run: python3 grab_jooble.py
+        env:
+          JOOBLE_KEY: ${{ secrets.JOOBLE_KEY }}
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

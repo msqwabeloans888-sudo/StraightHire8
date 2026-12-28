@@ -269,7 +269,7 @@ def tips_pages():
         pic = next((block(b) for b in blocks if b.startswith("image:")), "")
         items += f'<li>{pic}<a href="/tips/{slug}/">{e(title)}</a><br><small>{when}</small></li>'
         page(f"tips/{slug}/index.html", f"{title} | Funi Spani", f'<h1>{e(title)}</h1><p><small>{when}</small></p>' + "".join(map(block, blocks)), intro[:155])
-    page("tips/index.html", "Job tips | Funi Spani", f'<h1>Job tips</h1><ul class="tips">{items}</ul>', "Simple guides on applying for jobs in South Africa.")
+    page("tips/index.html", "Job tips | Funi Spani", f'<h1 class="brand">Job tips</h1><ul class="tips">{items}</ul>', "Simple guides on applying for jobs in South Africa.")
     return ["/tips/"] + [f"/tips/{p[1]}/" for p in posts]
 
 def main():

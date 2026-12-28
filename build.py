@@ -1,5 +1,5 @@
 """Builds the Funi Spani website from jobs.csv into the dist folder."""
-import base64, csv, datetime as dt, html, json, os, re, shutil
+import base64, csv, datetime as dt, hashlib, html, io, json, os, re, shutil, tarfile, urllib.request
 from pathlib import Path
 from urllib.parse import quote
 
@@ -210,9 +210,26 @@ def category(title):
 def choices(values, first):
     return f'<option value="">{first}</option>' + "".join(f'<option value="{e(v)}">{e(v)} ({values.count(v)})</option>' for v in sorted(set(values)))
 
+# The photo editor's AI engine is served from our own site, so blocked outside servers cannot stop it.
+AI_URL = "https://registry.npmjs.org/@huggingface/transformers/-/transformers-3.8.1.tgz"
+AI_HASH = "tsTk4zVjImqdqjS8/AOZg2yNLd1z9S5v+7oUPpXaasDRwEDhB+xnglK1k5cad26lL5/ZIaeREgWWy0bs9y9pPA=="
+
+def ai_files():
+    try:
+        data = urllib.request.urlopen(AI_URL, timeout=120).read()
+        if base64.b64encode(hashlib.sha512(data).digest()).decode() != AI_HASH: raise ValueError("wrong checksum")
+        (OUT / "ai").mkdir(exist_ok=True)
+        with tarfile.open(fileobj=io.BytesIO(data)) as t:
+            for name in ("transformers.min.js", "ort-wasm-simd-threaded.jsep.mjs", "ort-wasm-simd-threaded.jsep.wasm"):
+                (OUT / "ai" / name).write_bytes(t.extractfile("package/dist/" + name).read())
+        print("AI files added")
+    except (OSError, ValueError, KeyError, tarfile.TarError) as err:
+        print(f"AI files not added, the editor will use outside servers: {err}")
+
 def main():
     shutil.rmtree(OUT, ignore_errors=True)
     shutil.copytree(ROOT / "static", OUT)
+    ai_files()
     jobs = load()
     items = ""
     for j in jobs:

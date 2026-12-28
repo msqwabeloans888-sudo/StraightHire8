@@ -47,8 +47,9 @@ def page(path, title, body, desc="Find jobs and apply yourself. Free, no login."
 <p class="five" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</p><h2 id="rtitle">Rate us on Google</h2>
 <a class="btn" id="greview" href="{e(GOOGLE_REVIEW_URL)}" target="_blank" rel="noopener">Continue to Google</a>
 <p class="small">You’ll be redirected to Google in a new window to write your review. Funi Spani stays open.</p></dialog><script src="/rate.js"></script>
-<div id="cookies" role="region" aria-label="Cookie notice" hidden><p>We use cookies to count visits and improve Funi Spani. <a href="/privacy/">Privacy policy</a></p>
-<button class="btn" type="button" data-choice="yes">Accept</button><button class="btn" type="button" data-choice="no">Decline</button></div>
+<div id="cookies" role="region" aria-label="Cookie notice" hidden><div><strong>Cookie Notification</strong>
+<p>We use cookies to give you a better experience, analyse site traffic and better serve advertising. By clicking “Got it”, you consent to our use of cookies as set out in our <a href="/privacy/">Privacy Policy</a>.</p></div>
+<div class="actions"><button type="button" class="no" data-choice="no">Decline</button><button type="button" data-choice="yes">Got it</button></div></div>
 <script src="/cookies.js"></script></body></html>"""
     target = OUT / path
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -191,7 +192,7 @@ def info_pages():
 <h2>Job applications</h2><p>Applications go from your own email to the employer. We do not receive them. The employer decides how your information is used.</p>
 <h2>Free tools</h2><p>Your files are processed on your own device and are not uploaded to us. The tools download software from cdnjs and jsDelivr, and the background remover downloads its AI model from Hugging Face. These services can see your IP address. If you add a file by URL, your browser contacts that website.</p>
 <h2>Adverts and links</h2><p>Adverts and links open other websites, Gmail or WhatsApp. Their own privacy policies apply. If we add an advertising service that uses cookies, we will update this page first.</p>
-<h2>Cookie notice</h2><p>We use Google Tag Manager to count visits. Google can receive your IP address and device details. Google's tags are told not to use cookies unless you press Accept. Your choice is saved in your browser, and you can change it with Cookie settings at the bottom of any page.</p>
+<h2>Cookie notice</h2><p>We use Google Tag Manager to count visits. Google can receive your IP address and device details. Google's tags are told not to use cookies unless you press Got it. Your choice is saved in your browser, and you can change it with Cookie settings at the bottom of any page.</p>
 <h2>If you contact us</h2><p>We use your message and contact details only to reply and deal with your request.</p>
 <h2>Your rights</h2><p>Under the Protection of Personal Information Act (POPIA) you may ask what information we hold about you, and ask us to correct or delete it. Use our <a href="/contact/">contact page</a>. You may also complain to the <a href="https://inforegulator.org.za/complaints/">Information Regulator</a>.</p>""")
     add("terms", "Terms of service", "The rules for using Funi Spani.", """

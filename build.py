@@ -136,13 +136,13 @@ TOOLS = [("jpg-to-pdf", "jpg", "JPG to PDF", "Turn photos of your documents into
 PHOTO = """<div class="center"><p><a href="/">&larr; Back home</a> &nbsp;·&nbsp; <a href="/tools/">All tools</a></p><h1>Photo editor</h1><p>Edit a photo and add your logo. Nothing is uploaded to us.</p>
 <div id="drop"><h2>Select your photo</h2><p>or drop it here.</p><button type="button" class="btn" id="pick">Select Photo</button></div>
 <input type="file" id="file" accept="image/*" hidden><input type="file" id="logofile" accept="image/*" hidden>
-<div id="edit" hidden><canvas id="view"></canvas>
+<div id="edit" hidden><div id="stage"><canvas id="view"></canvas><p id="busy" role="status"></p></div>
 <div class="row"><button class="btn" id="bg">AI: remove background</button><button class="btn" id="rotate">Rotate</button><button class="btn" id="addlogo">Add logo</button><button class="btn" id="nologo">Remove logo</button></div>
 <div class="row"><button class="btn" id="erase" aria-pressed="false">Erase</button><button class="btn" id="restore" aria-pressed="false">Restore</button></div>
 <label>Brush size<input type="range" id="brush" min="2" max="20" value="6"></label>
 <label><input type="checkbox" id="auto"> Auto enhance</label> <label><input type="checkbox" id="white"> White background</label>
 <label>Brightness<input type="range" id="bright" min="-80" max="80" value="0"></label><label>Contrast<input type="range" id="contrast" min="-50" max="80" value="0"></label><label>Colour<input type="range" id="sat" min="0" max="200" value="100"></label><label>Logo size<input type="range" id="size" min="5" max="90" value="25"></label><label>Logo strength<input type="range" id="fade" min="10" max="100" value="100"></label>
-<button class="btn" id="save">Save to my phone</button><div class="row"><button class="btn" id="reset">Reset</button><button class="btn" id="new">New photo</button></div></div>
+<button class="btn" id="save">Save to my device</button><div class="row"><button class="btn" id="reset">Reset</button><button class="btn" id="new">New photo</button></div></div>
 <p id="msg" role="status"></p></div><script src="/editor.js"></script>"""
 
 def tool_pages():

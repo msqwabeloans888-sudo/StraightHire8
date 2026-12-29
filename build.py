@@ -304,7 +304,7 @@ def main():
 <select id="o" aria-label="Sort by"><option value="">Closing soonest</option><option value="new">Newest first</option></select>
 <button type="button" id="clear" class="btn">Clear filters</button></div></details></div>
 <p id="count" role="status"></p>
-<ul id="list">{items}</ul><p id="none" hidden>No jobs match. Try another word or clear the filters.</p><script src="/search.js"></script>""",
+<ul id="list">{items}</ul><p id="none" hidden>No jobs match. Try another word or clear the filters.</p><p style="text-align:center;margin-top:28px"><a href="#top" class="btn" style="display:inline-block;width:auto;padding:10px 22px">&#8593; Back to top</a></p><script src="/search.js"></script>""",
         "New job posts daily across South Africa. Apply yourself, free. Plus a free photo editor and PDF & Word converters to get your documents ready.",
         '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "WebSite", "name": "Funi Spani", "url": SITE + "/"}) + '</script>')
     page("safety/index.html", "Stay safe | Funi Spani", """<div class="center"><p><a href="/">&larr; Back home</a></p><h1>Stay safe</h1>

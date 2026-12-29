@@ -118,6 +118,8 @@ def closing(j):
     d = dt.date.fromisoformat(j["closes"])  # shown in words, e.g. 4 January 2027
     return f'Closes {d.day} {d:%B %Y}' + (f' at {e(j["closes_time"])}' if j.get("closes_time") else "")
 
+MORE_POSTS = '<p style="text-align:center;margin-top:28px"><a href="/tips/" class="btn" style="display:inline-block;width:auto;padding:10px 22px">More posts</a></p>'
+
 def job_page(j):
     ref = f' (Ref: {j["reference"]})' if j["reference"] else ""
     subject = j.get("subject") or f'Application: {j["title"]}{ref}'
@@ -143,6 +145,7 @@ def job_page(j):
 {apply}
 <p class="pre">{e(j["description"])}</p>{source}
 {top}
+{MORE_POSTS}
 <script>if(new Date()>new Date("{j["closes"]}T{time}:00+02:00"))document.getElementById("apply").textContent="This job has closed."</script>"""
     page(f'jobs/{j["slug"]}/index.html', f'{j["title"]} in {j["location"]} | Funi Spani', body, f'{j["title"]} at {j["company"]} in {j["location"]}, {j["province"]}. {closing(j)}. Apply yourself, free.', head)
 
@@ -276,7 +279,7 @@ def tips_pages():
         intro = next((b for b in blocks if not b.startswith(("## ", "- ", "image:"))), title)
         pic = next((block(b) for b in blocks if b.startswith("image:")), "")
         items += f'<li>{pic}<a href="/tips/{slug}/">{e(title)}</a><br><small>{when}</small></li>'
-        page(f"tips/{slug}/index.html", f"{title} | Funi Spani", f'<h1>{e(title)}</h1><p><small>{when}</small></p>' + "".join(map(block, blocks)), intro[:155])
+        page(f"tips/{slug}/index.html", f"{title} | Funi Spani", f'<h1>{e(title)}</h1><p><small>{when}</small></p>' + "".join(map(block, blocks)) + MORE_POSTS, intro[:155])
     page("tips/index.html", "Job tips | Funi Spani", f'<h1>Job tips</h1><ul class="tips">{items}</ul>', "Simple guides on applying for jobs in South Africa.")
     return ["/tips/"] + [f"/tips/{p[1]}/" for p in posts]
 

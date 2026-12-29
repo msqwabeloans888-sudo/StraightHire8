@@ -32,7 +32,11 @@ TOP_NAV = """<style>@media (min-width:900px){header{position:sticky;top:0;z-inde
 function fit(){h.style.background="";if(s)s.style.top="";if(!m.matches)return;
 if(getComputedStyle(h).backgroundColor==="rgba(0, 0, 0, 0)"){var c=getComputedStyle(document.body).backgroundColor;h.style.background=c==="rgba(0, 0, 0, 0)"?"#fff":c}
 if(s&&getComputedStyle(s).position==="sticky")s.style.top=h.offsetHeight+"px"}
-addEventListener("resize",fit);addEventListener("load",fit);fit()})()</script>"""
+addEventListener("resize",fit);addEventListener("load",fit);fit()})()</script>
+<script>(function(){var l=document.getElementById("list");
+if(l)l.addEventListener("click",function(e){if(e.target.closest("a"))try{sessionStorage.setItem("y",scrollY)}catch(x){}});
+addEventListener("pageshow",function(){try{if(!sessionStorage.getItem("back"))return;sessionStorage.removeItem("back");
+var y=+sessionStorage.getItem("y");setTimeout(function(){scrollTo({top:y,behavior:"instant"})},60)}catch(x){}})})()</script>"""
 
 def page(path, title, body, desc="Find jobs and apply yourself. Free, no login.", head=""):
     url = SITE + "/" + path.removesuffix("index.html")
@@ -120,6 +124,11 @@ def closing(j):
 
 MORE_POSTS = '<p style="text-align:center;margin-top:28px"><a href="/tips/" class="btn" style="display:inline-block;width:auto;padding:10px 22px">More posts</a></p>'
 
+# On job adverts, "More posts" returns to the home page at the place the visitor left.
+BACK_HOME = MORE_POSTS.replace('href="/tips/"', 'href="/" id="more"') + """<script>document.getElementById("more").onclick=function(e){
+try{sessionStorage.setItem("back","1")}catch(x){}
+if(document.referrer.split(/[?#]/)[0]===location.origin+"/"&&history.length>1){e.preventDefault();history.back()}}</script>"""
+
 def job_page(j):
     ref = f' (Ref: {j["reference"]})' if j["reference"] else ""
     subject = j.get("subject") or f'Application: {j["title"]}{ref}'
@@ -145,7 +154,7 @@ def job_page(j):
 {apply}
 <p class="pre">{e(j["description"])}</p>{source}
 {top}
-{MORE_POSTS}
+{BACK_HOME}
 <script>if(new Date()>new Date("{j["closes"]}T{time}:00+02:00"))document.getElementById("apply").textContent="This job has closed."</script>"""
     page(f'jobs/{j["slug"]}/index.html', f'{j["title"]} in {j["location"]} | Funi Spani', body, f'{j["title"]} at {j["company"]} in {j["location"]}, {j["province"]}. {closing(j)}. Apply yourself, free.', head)
 

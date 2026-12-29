@@ -1,6 +1,8 @@
-name: Get Gauteng jobs
+name: Get jobs
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "0 4 * * *"  # every day, 06:00 South African time
 permissions:
   contents: write
 jobs:
@@ -9,10 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 grab_gauteng.py
-      - run: python3 grab_jooble.py
-        env:
-          JOOBLE_KEY: ${{ secrets.JOOBLE_KEY }}
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git diff --quiet jobs.csv || (git commit -m "Add Gauteng jobs" jobs.csv && git push)
+          git diff --quiet jobs.csv || (git commit -m "Update jobs" jobs.csv && git push)

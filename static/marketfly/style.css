@@ -1,0 +1,29 @@
+:root{--blue:#0b5d41;--sun:#ffc94a;--ink:#14211b;--paper:#fff;--wall:#f4f6f3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wall);color:var(--ink);font:16px/1.5 "Bricolage Grotesque",system-ui,sans-serif}
+header{background:#08402d;color:#fff;text-align:center;padding:32px 20px 40px;border-bottom:10px solid var(--sun)}
+h1{margin:0 0 8px}h1 img{display:block;width:min(460px,100%);margin:auto}
+.wrap{max-width:1040px;margin:auto}
+button,input,select,textarea{font:inherit;padding:12px;border:2px solid var(--ink);border-radius:6px;background:#fff;color:var(--ink)}
+button{cursor:pointer;font-weight:800}
+.go{background:var(--sun);box-shadow:4px 4px 0 var(--ink)}
+:focus-visible{outline:3px solid #e8420c;outline-offset:2px}
+main{padding:20px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px}
+.filters input{flex:1;min-width:180px}
+#board{columns:3 280px;column-gap:22px}
+article{break-inside:avoid;background:var(--paper);margin:0 0 26px;padding:22px 18px 16px;position:relative;box-shadow:3px 5px 0 #14211b26;rotate:-.6deg}
+article:nth-child(even){rotate:.7deg}
+article:before{content:"";position:absolute;top:-9px;left:38%;width:24%;height:19px;background:#ffc94acc}
+article.Wanted{background:#fff3c4}article.Services{background:#e4f7e9}
+h2{margin:6px 0;font-size:1.35rem;line-height:1.15}
+article p{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+.price{font-size:1.5rem;font-weight:800;color:var(--blue)}
+.tear{border-top:2px dashed var(--ink);padding-top:10px;display:flex;gap:8px;justify-content:space-between;align-items:center}
+.tear a{background:var(--blue);color:#fff;padding:8px 14px;border-radius:6px;text-decoration:none;font-weight:800}
+dialog{width:min(480px,94vw);border:3px solid var(--ink);border-radius:10px;padding:22px}
+dialog::backdrop{background:#14211bbb}
+form{display:grid;gap:10px}textarea{min-height:100px}
+.thumbs{display:flex;gap:6px;margin:8px 0}.thumbs img{width:44px;height:44px;object-fit:cover;border-radius:4px;cursor:pointer}
+#view{border:0;padding:0;background:none;width:auto;max-width:92vw}#view img{display:block;max-width:92vw;max-height:80vh;border-radius:8px}#view::backdrop{background:#14211b66}
+footer{padding:24px 20px;text-align:center}

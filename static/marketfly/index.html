@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08402d">
+<title>marketfly: Buy. Sell. Discover.</title>
+<link rel="icon" href="images/icon.png">
+<link rel="apple-touch-icon" href="images/icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&display=swap" rel="stylesheet">
+<script src="https://accounts.google.com/gsi/client" async></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap">
+<h1><img src="images/logo.png" alt="marketfly"></h1>
+<p>Sell it, find it, offer your skills. Anyone can read, no account needed.</p>
+<button class="go" id="open">Post a notice</button>
+</div></header>
+<main class="wrap">
+<div class="filters">
+<input id="q" placeholder="Search for a fridge, a plumber, a room…" aria-label="Search">
+<select id="cat" aria-label="Type"><option value="">All notices</option><option>For sale</option><option>Wanted</option><option>Services</option></select>
+</div>
+<p id="status">Loading notices…</p>
+<div id="board"></div>
+</main>
+<footer><a href="/" style="color:#0b5d41">&larr; Back to Funi Spani</a><br><b>Stay safe.</b> Meet in daylight in a busy place and take someone with you. Never pay a deposit before seeing the item. Sellers: wait for money to show in your bank account, not a screenshot. Never share an OTP or PIN.</footer>
+
+<dialog id="dlg">
+<h2>Post a notice</h2>
+<div id="signin"><p>Sign in with Google to post.</p><div id="gbtn"></div></div>
+<form id="form" hidden>
+<p><small>Not allowed: weapons, medicines, alcohol, animals, adult services, loans, investments or jobs that charge a fee. Notices stay up for 30 days and may be removed if reported.<br>Privacy: we keep your email, name and number to run this board. Only your name, number and area are shown. To have a notice removed, tap Report on it.</small></p>
+<select name="category" required><option>For sale</option><option>Wanted</option><option>Services</option></select>
+<input name="title" placeholder="What is it?" maxlength="80" required>
+<textarea name="details" placeholder="Describe it" maxlength="600" required></textarea>
+<input name="price" placeholder="Price, e.g. R450 (optional)" maxlength="30">
+<input name="area" placeholder="Area, e.g. Soweto" maxlength="60" required>
+<input name="name" placeholder="Your name" maxlength="60" required>
+<input name="phone" type="tel" placeholder="WhatsApp number" pattern="[0-9+ ]{9,16}" required>
+<label>Photos (up to 3, optional)<input id="pics" type="file" accept="image/*" multiple></label>
+<label><input type="checkbox" required> My name and number may be shown publicly and sent to the site owner.</label>
+<button class="go" id="send">Publish notice</button>
+</form>
+<p id="msg" role="status"></p>
+<button type="button" onclick="dlg.close()">Close</button>
+</dialog>
+
+<dialog id="view" onclick="this.close()"><img id="big" alt="Enlarged photo. Tap to close"></dialog>
+
+<script src="app.js"></script>
+</body>
+</html>

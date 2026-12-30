@@ -11,16 +11,18 @@ const samples = [
  {category:"Services",title:"Example: Hair braiding",details:"Home visits on weekends.",price:"From R200",area:"Alexandra",name:"Sample",phone:""}];
 
 function el(tag, text, cls){const e=document.createElement(tag);e.textContent=text||"";if(cls)e.className=cls;return e}
+const label=p=>(p.no?"Post "+p.no+" · ":"")+p.category;
+const command=()=>/^\s*delete\s+post\s*#?\s*(\d+)\s*$/i.exec($("q").value);
 function draw(){
-  const q=$("q").value.toLowerCase(), c=$("cat").value;
-  const list=posts.filter(p=>(!c||p.category===c)&&[p.title,p.details,p.area].join(" ").toLowerCase().includes(q));
+  const q=/^\s*delete/i.test($("q").value)?"":$("q").value.toLowerCase(), c=$("cat").value;
+  const list=posts.filter(p=>(!c||p.category===c)&&["#"+p.no,p.title,p.details,p.area].join(" ").toLowerCase().includes(q));
   $("board").replaceChildren(...list.map(p=>{
     const a=el("article","",String(p.category).split(" ")[0]);
     const tear=el("div","","tear");tear.append(el("span",p.name+", "+p.area));
     let n=String(p.phone).replace(/\D/g,"");
     if(n){n=n.replace(/^0/,"27");const b=el("button","Show number");b.onclick=()=>{const w=el("a","WhatsApp "+p.phone);w.href="https://wa.me/"+n;w.target="_blank";w.rel="noopener";b.replaceWith(w)};tear.append(b)}
     const rep=el("button","Report");rep.onclick=()=>report(p);
-    a.append(el("small",p.category),el("h2",p.title),el("div",p.price,"price"),el("p",p.details));
+    a.append(el("small",label(p)),el("h2",p.title),el("div",p.price,"price"),el("p",p.details));
     if(p.thumbs&&p.thumbs.length){const t=el("div","","thumbs");p.thumbs.forEach((src,i)=>{const m=el("img");m.src=src;m.alt="Photo "+(i+1);t.append(m)});a.append(t)}
     a.append(tear);
     if(p.id)a.append(rep);
@@ -60,7 +62,7 @@ function openPost(p,card,start){
     if(pics.length>1){pics.forEach((src,i)=>{const b=el("button"),m=el("img");m.src=src;m.alt="Photo "+(i+1);b.append(m);b.onclick=()=>show(i);row.append(b)});left.append(row)}
     show(start||0);
   }else left.append(el("div",p.title,"nopic"));
-  right.append(el("small",p.category),el("h2",p.title),el("div",p.price,"price"),el("p",p.details));
+  right.append(el("small",label(p)),el("h2",p.title),el("div",p.price,"price"),el("p",p.details));
   const who=el("dl");
   [["Posted by",p.name],["Area",p.area]].forEach(([k,v])=>who.append(el("dt",k),el("dd",v)));
   right.append(who);
@@ -98,11 +100,29 @@ async function load(){
   catch{$("status").textContent="Notices could not load. Check your connection and refresh."}
 }
 $("q").oninput=$("cat").oninput=draw;
+let pending=null;
+async function removePost(no){
+  if(!confirm("Delete post "+no+"?"))return;
+  try{
+    const r=await (await fetch(API_URL,{method:"POST",body:JSON.stringify({action:"delete",no,token})})).json();
+    if(!r.ok)throw new Error(r.error);
+    $("q").value="";await load();alert("Post "+no+" deleted.");
+  }catch(err){alert("Not deleted: "+err.message)}
+}
+// The owner types "delete post 12" in the search bar and presses Enter
+$("q").onkeydown=e=>{
+  const m=command();if(e.key!=="Enter"||!m)return;
+  const no=Number(m[1]);
+  if(token)return removePost(no);
+  $("open").onclick();pending=()=>removePost(no);
+  if(!$("msg").textContent)$("msg").textContent="Sign in with the owner account to delete post "+no+".";
+};
 $("open").onclick=()=>{
+  pending=null;
   dlg.showModal();$("msg").textContent="";
   if(token)return;
   if(!CLIENT_ID||!window.google){$("msg").textContent="Google sign-in is not ready. Check the setup, then refresh.";return}
-  google.accounts.id.initialize({client_id:CLIENT_ID,callback:r=>{token=r.credential;$("signin").hidden=true;form.hidden=false}});
+  google.accounts.id.initialize({client_id:CLIENT_ID,callback:r=>{token=r.credential;$("signin").hidden=true;form.hidden=false;if(pending){dlg.close();const f=pending;pending=null;f()}}});
   google.accounts.id.renderButton($("gbtn"),{theme:"outline",size:"large"});
 };
 form.onsubmit=async e=>{

@@ -25,7 +25,7 @@ function draw(){
     a.append(tear);
     if(p.id)a.append(rep);
     return a}));
-  $("status").textContent=!API_URL?"Preview mode: these are example notices.":list.length?"":"No notices match. Post the first one.";
+  $("status").textContent=!API_URL?"Preview mode: these are example notices.":list.length?"":"No notices match. Fly the first one.";
 }
 async function enlarge(p,i,src){
   $("big").src=src;$("view").showModal();

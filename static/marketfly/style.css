@@ -27,3 +27,15 @@ form{display:grid;gap:10px}textarea{min-height:100px}
 .thumbs{display:flex;gap:6px;margin:8px 0}.thumbs img{width:44px;height:44px;object-fit:cover;border-radius:4px;cursor:pointer}
 #view{border:0;padding:0;background:none;width:auto;max-width:92vw}#view img{display:block;max-width:92vw;max-height:80vh;border-radius:8px}#view::backdrop{background:#14211b66}
 footer{padding:24px 20px;text-align:center}
+
+.actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.actions .go{font:inherit;font-weight:800;padding:12px 18px;border:2px solid var(--ink);border-radius:6px;text-decoration:none}
+.actions .back{background:#0b5d41;color:#fff}
+/* notices take turns in the website colours */
+article:nth-child(4n+1){background:#0b5d41;color:#fff}
+article:nth-child(4n+2){background:#ffc94a;color:#14211b}
+article:nth-child(4n+3){background:#08402d;color:#fff}
+article:nth-child(4n){background:#dcefe6;color:#14211b}
+article .price{color:inherit}article .tear{border-color:currentColor}
+article .tear a{background:#fff;color:#08402d}
+article:nth-child(4n+2):before,article:nth-child(4n):before{background:#0b5d41cc}

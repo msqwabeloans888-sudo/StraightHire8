@@ -9,13 +9,13 @@
 <link rel="apple-touch-icon" href="images/icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async></script>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <header><div class="wrap">
 <h1><img src="images/logo.png" alt="marketfly"></h1>
 <p>Sell it, find it, offer your skills. Anyone can read, no account needed.</p>
-<button class="go" id="open">Post a notice</button>
+<div class="actions"><button class="go" id="open">Fly a notice</button><a class="go back" href="/">Back to Funi Spani</a></div>
 </div></header>
 <main class="wrap">
 <div class="filters">
@@ -25,10 +25,10 @@
 <p id="status">Loading notices…</p>
 <div id="board"></div>
 </main>
-<footer><a href="/" style="color:#0b5d41">&larr; Back to Funi Spani</a><br><b>Stay safe.</b> Meet in daylight in a busy place and take someone with you. Never pay a deposit before seeing the item. Sellers: wait for money to show in your bank account, not a screenshot. Never share an OTP or PIN.</footer>
+<footer><b>Stay safe.</b> Meet in daylight in a busy place and take someone with you. Never pay a deposit before seeing the item. Sellers: wait for money to show in your bank account, not a screenshot. Never share an OTP or PIN.</footer>
 
 <dialog id="dlg">
-<h2>Post a notice</h2>
+<h2>Fly a notice</h2>
 <div id="signin"><p>Sign in with Google to post.</p><div id="gbtn"></div></div>
 <form id="form" hidden>
 <p><small>Not allowed: weapons, medicines, alcohol, animals, adult services, loans, investments or jobs that charge a fee. Notices stay up for 30 days and may be removed if reported.<br>Privacy: we keep your email, name and number to run this board. Only your name, number and area are shown. To have a notice removed, tap Report on it.</small></p>
@@ -49,6 +49,6 @@
 
 <dialog id="view" onclick="this.close()"><img id="big" alt="Enlarged photo. Tap to close"></dialog>
 
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

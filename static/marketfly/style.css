@@ -39,3 +39,5 @@ article:nth-child(4n){background:#dcefe6;color:#14211b}
 article .price{color:inherit}article .tear{border-color:currentColor}
 article .tear a{background:#fff;color:#08402d}
 article:nth-child(4n+2):before,article:nth-child(4n):before{background:#0b5d41cc}
+.actions .back{display:flex;align-items:center;justify-content:center;gap:6px;height:52px;width:190px;padding:0}
+.actions .back img{height:36px;width:auto}

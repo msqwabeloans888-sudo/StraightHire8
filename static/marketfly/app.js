@@ -21,16 +21,58 @@ function draw(){
     if(n){n=n.replace(/^0/,"27");const b=el("button","Show number");b.onclick=()=>{const w=el("a","WhatsApp "+p.phone);w.href="https://wa.me/"+n;w.target="_blank";w.rel="noopener";b.replaceWith(w)};tear.append(b)}
     const rep=el("button","Report");rep.onclick=()=>report(p);
     a.append(el("small",p.category),el("h2",p.title),el("div",p.price,"price"),el("p",p.details));
-    if(p.thumbs&&p.thumbs.length){const t=el("div","","thumbs");p.thumbs.forEach((src,i)=>{const m=el("img");m.src=src;m.alt="Photo "+(i+1);m.tabIndex=0;m.onclick=()=>enlarge(p,i,src);m.onkeydown=e=>{if(e.key==="Enter")m.onclick()};t.append(m)});a.append(t)}
+    if(p.thumbs&&p.thumbs.length){const t=el("div","","thumbs");p.thumbs.forEach((src,i)=>{const m=el("img");m.src=src;m.alt="Photo "+(i+1);t.append(m)});a.append(t)}
     a.append(tear);
     if(p.id)a.append(rep);
+    a.tabIndex=0;
+    a.onclick=e=>{if(!e.target.closest("button,a"))openPost(p,a,Math.max(0,[...a.querySelectorAll(".thumbs img")].indexOf(e.target)))};
+    a.onkeydown=e=>{if(e.key==="Enter"&&e.target===a)openPost(p,a,0)};
     return a}));
   $("status").textContent=!API_URL?"Preview mode: these are example notices.":list.length?"":"No notices match. Fly the first one.";
 }
-async function enlarge(p,i,src){
-  $("big").src=src;$("view").showModal();
-  try{const r=await (await fetch(API_URL+"?id="+p.id+"&n="+i)).json();if(r.photo&&$("view").open)$("big").src=r.photo}catch{}
+// Tapping a notice zooms it open: picture on one side, the seller's details on the other.
+const view=$("view");let from=null;
+const still=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+function zoom(card,back){
+  if(still()||!card||!card.isConnected)return null;
+  const a=card.getBoundingClientRect(),b=view.getBoundingClientRect();
+  const small={transform:`translate(${a.left+a.width/2-b.left-b.width/2}px,${a.top+a.height/2-b.top-b.height/2}px) scale(${a.width/b.width},${a.height/b.height})`,opacity:.3};
+  const full={transform:"none",opacity:1};
+  return view.animate(back?[full,small]:[small,full],{duration:back?250:380,easing:"cubic-bezier(.2,.8,.2,1)"});
 }
+function closePost(){
+  const z=zoom(from,true),done=()=>{view.close();if(z)z.cancel()};
+  z?z.onfinish=done:done();
+}
+function openPost(p,card,start){
+  from=card;
+  const pics=p.thumbs||[],left=el("div","","pic"),right=el("div","","info");
+  const x=el("button","×","x");x.setAttribute("aria-label","Close");x.onclick=closePost;
+  if(pics.length){
+    const big=el("img","","main");big.alt=p.title;let now=0;
+    const row=el("div","","row");
+    const show=async i=>{
+      now=i;big.src=pics[i];
+      [...row.children].forEach((c,n)=>c.setAttribute("aria-current",n===i));
+      try{const r=await (await fetch(API_URL+"?id="+p.id+"&n="+i)).json();if(r.photo&&now===i)big.src=r.photo}catch{}
+    };
+    left.append(big);
+    if(pics.length>1){pics.forEach((src,i)=>{const b=el("button"),m=el("img");m.src=src;m.alt="Photo "+(i+1);b.append(m);b.onclick=()=>show(i);row.append(b)});left.append(row)}
+    show(start||0);
+  }else left.append(el("div",p.title,"nopic"));
+  right.append(el("small",p.category),el("h2",p.title),el("div",p.price,"price"),el("p",p.details));
+  const who=el("dl");
+  [["Posted by",p.name],["Area",p.area]].forEach(([k,v])=>who.append(el("dt",k),el("dd",v)));
+  right.append(who);
+  let n=String(p.phone).replace(/\D/g,"");
+  if(n){n=n.replace(/^0/,"27");const b=el("button","Show number","go");
+    b.onclick=()=>{const w=el("a","WhatsApp "+p.phone,"go");w.href="https://wa.me/"+n;w.target="_blank";w.rel="noopener";b.replaceWith(w)};right.append(b)}
+  if(p.id){const r=el("button","Report","rep");r.onclick=()=>report(p);right.append(r)}
+  view.replaceChildren(x,left,right);
+  view.showModal();right.scrollTop=0;zoom(card,false);
+}
+view.onclick=e=>{if(e.target===view)closePost()};
+view.oncancel=e=>{e.preventDefault();closePost()};
 // Shrinks a photo so it fits in one Sheet cell
 async function shrink(file,size,limit){
   const img=await createImageBitmap(file,{imageOrientation:"from-image"});

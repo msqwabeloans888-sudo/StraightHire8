@@ -25,7 +25,6 @@ dialog{width:min(480px,94vw);border:3px solid var(--ink);border-radius:10px;padd
 dialog::backdrop{background:#14211bbb}
 form{display:grid;gap:10px}textarea{min-height:100px}
 .thumbs{display:flex;gap:6px;margin:8px 0}.thumbs img{width:44px;height:44px;object-fit:cover;border-radius:4px;cursor:pointer}
-#view{border:0;padding:0;background:none;width:auto;max-width:92vw}#view img{display:block;max-width:92vw;max-height:80vh;border-radius:8px}#view::backdrop{background:#14211b66}
 footer{padding:24px 20px;text-align:center}
 
 .actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
@@ -45,3 +44,18 @@ header{position:sticky;top:0;z-index:10}
 /* phones: a shorter hero, so the notices still have room while it stays on screen */
 @media (max-width:600px){header{padding:10px 10px 14px;border-bottom-width:6px}h1{margin:0}h1 img{width:min(240px,100%)}header p{font-size:.85rem;margin:6px 0 10px}}
 .filters{position:sticky;top:var(--head,200px);z-index:9;background:var(--wall);padding:10px 0;margin:-10px 0 18px}
+article{cursor:pointer}
+/* opened notice */
+#view{width:min(920px,94vw);max-width:94vw;max-height:90vh;max-height:90dvh;padding:0;border:0;border-radius:14px;overflow:hidden;background:#fff;color:var(--ink)}
+#view[open]{display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:minmax(0,1fr)}
+#view::backdrop{background:#04150fe6}
+#view .pic{background:#08402d;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:14px;min-width:0;min-height:0}
+#view .main{width:100%;flex:1;min-height:0;height:min(70vh,520px);object-fit:contain}
+#view .row{display:flex;gap:8px;justify-content:center}#view .row button{padding:0;border:3px solid transparent;background:none}#view .row [aria-current=true]{border-color:#ffc94a}#view .row img{display:block;width:52px;height:52px;object-fit:cover}
+#view .nopic{color:#ffc94a;font-size:2rem;font-weight:800;text-align:center;padding:40px 16px;overflow-wrap:anywhere}
+#view .info{padding:24px;overflow-y:auto;min-height:0}#view h2{font-size:1.7rem}#view p{white-space:pre-wrap;overflow-wrap:anywhere}
+#view dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;border-top:2px dashed var(--ink);padding-top:14px}#view dt{color:#5b6b63}#view dd{margin:0;font-weight:800;overflow-wrap:anywhere}
+#view .info .go{display:block;width:100%;text-align:center;border:2px solid var(--ink);border-radius:6px;padding:12px;font-weight:800;text-decoration:none;color:var(--ink)}
+#view .rep{margin-top:18px;border:0;padding:4px 0;background:none;text-decoration:underline;font-weight:400}
+#view .x{position:absolute;right:10px;top:10px;z-index:1;width:44px;height:44px;padding:0;border-radius:50%;font-size:1.6rem;line-height:1}
+@media (max-width:700px){#view[open]{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}#view .main{flex:none;height:38vh}#view .info{padding:18px}}

@@ -44,3 +44,8 @@ article:nth-child(4n+2):before,article:nth-child(4n):before{background:#0b5d41cc
 header{position:sticky;top:0;z-index:10}
 /* phones: a shorter hero, so the notices still have room while it stays on screen */
 @media (max-width:600px){header{padding:10px 10px 14px;border-bottom-width:6px}h1{margin:0}h1 img{width:min(240px,100%)}header p{font-size:.85rem;margin:6px 0 10px}}
+.filters{position:sticky;top:var(--head,200px);z-index:9;background:var(--wall);padding:10px 0;margin:-10px 0 18px}
+#wa{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;width:60px;height:60px;border-radius:50%;background:#1d7cf2;display:grid;place-items:center;box-shadow:0 8px 18px #0006;animation:float 2.4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px)}}
+@media (prefers-reduced-motion:reduce){#wa{animation:none}}
+footer{padding-bottom:96px}

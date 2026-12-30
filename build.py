@@ -175,7 +175,13 @@ PHOTO = """<div class="center"><p><a href="/">&larr; Back home</a> &nbsp;·&nbsp
 <button class="btn" id="save">Save to my device</button><div class="row"><button class="btn" id="reset">Reset</button><button class="btn" id="new">New photo</button></div></div>
 <p id="msg" role="status"></p></div><script src="/editor.js"></script>"""
 
+CV_MAKER = """<p class="noprint"><a href="/">&larr; Back home</a> &nbsp;·&nbsp; <a href="/tools/">All tools</a></p><h1 class="noprint">CV maker</h1><p class="noprint">8 templates, free, no login. Your CV is saved on this device only.</p>
+<div id="app"><div class="cvbar noprint" id="bar"></div><button type="button" class="btn noprint" id="toggle">Preview my CV</button>
+<div class="cvwrap" id="wrap"><div class="edit"><div id="panel"></div><div class="nav"><button type="button" class="btn" id="back">Back</button><button type="button" class="btn" id="next">Next</button></div></div>
+<div class="view"><p id="eg" class="noprint">Example shown. Start typing to replace it.</p><div id="sheet"></div></div></div></div><script src="/cv-maker.js"></script>"""
+
 def tool_pages():
+    page("tools/cv-maker/index.html", "Free CV maker | Funi Spani", CV_MAKER, "Make a CV with 8 modern templates and save it as a PDF. Free, no login.", '<link rel="stylesheet" href="/cv-maker.css">')
     page("tools/photo-editor/index.html", "Photo editor | Funi Spani", PHOTO, "Edit photos and add your logo on your own phone.")
     cards = ""
     for slug, key, name, info, accept, libs in TOOLS:
@@ -191,7 +197,7 @@ def tool_pages():
 <p id="name"></p></div>
 <input id="file" type="file" accept="{accept}" hidden{many}><button class="btn" id="go" type="button" hidden>Convert</button><p id="msg" role="status"></p><div id="out"></div></div>{preview}
 {scripts}{CAPTCHA}<script src="/tools.js"></script>''', info)
-    page("tools/index.html", "Free tools | Funi Spani", f'<div class="center"><p><a href="/">&larr; Back home</a></p><h1>Free tools</h1><a class="btn tool" href="/tools/photo-editor/">Photo editor</a>{cards}</div>')
+    page("tools/index.html", "Free tools | Funi Spani", f'<div class="center"><p><a href="/">&larr; Back home</a></p><h1>Free tools</h1><a class="btn tool" href="/tools/cv-maker/">CV maker</a><a class="btn tool" href="/tools/photo-editor/">Photo editor</a>{cards}</div>')
 
 def info_pages():
     cookies = "We use Google Tag Manager to load Google and other measurement tools. These may set cookies and collect your IP address, device details and pages visited. You can block or delete cookies in your browser."
@@ -215,7 +221,7 @@ def info_pages():
 <p>Last updated: 27 December 2026. Funi Spani, Ekurhuleni, South Africa, runs this website.</p>
 <h2>What we collect</h2><p>There are no accounts or sign-up forms. {cookies} Our hosting company may log technical details such as your IP address, browser and pages visited, to run and protect the site.</p>
 <h2>Job applications</h2><p>Applications go from your own email to the employer. We do not receive them. The employer decides how your information is used.</p>
-<h2>Free tools</h2><p>Your files are processed on your own device and are not uploaded to us. The tools download software from cdnjs and jsDelivr, and the background remover downloads its AI model from Hugging Face. These services can see your IP address. If you add a file by URL, your browser contacts that website.</p>
+<h2>Free tools</h2><p>The CV maker keeps what you type in your browser storage on your device. Use Clear my CV to remove it, especially on a shared computer.</p><p>Your files are processed on your own device and are not uploaded to us. The tools download software from cdnjs and jsDelivr, and the background remover downloads its AI model from Hugging Face. These services can see your IP address. If you add a file by URL, your browser contacts that website.</p>
 <h2>Adverts and links</h2><p>Adverts and links open other websites, Gmail or WhatsApp. Their own privacy policies apply. If we add an advertising service that uses cookies, we will update this page first.</p>
 <h2>Cookie notice</h2><p>We use Google Tag Manager to count visits. Google can receive your IP address and device details. Google's tags are told not to use cookies unless you press Got it. Your choice is saved in your browser, and you can change it with Cookie settings at the bottom of any page.</p>
 <h2>If you contact us</h2><p>We use your message and contact details only to reply and deal with your request.</p>
@@ -327,7 +333,7 @@ def main():
 <h2>Your privacy</h2><p>The free tools run on your phone or computer. We do not receive or store your files. Applications go from your email straight to the employer.</p></div>""")
     tool_pages()
     info_pages()
-    urls = ["/about/", "/contact/", "/privacy/", "/terms/", "/", "/safety/", "/tools/", "/tools/photo-editor/"] + tips_pages() + [f"/tools/{t[0]}/" for t in TOOLS] + [f'/jobs/{j["slug"]}/' for j in jobs if not j["sample"]]
+    urls = ["/about/", "/contact/", "/privacy/", "/terms/", "/", "/safety/", "/tools/", "/tools/photo-editor/", "/tools/cv-maker/"] + tips_pages() + [f"/tools/{t[0]}/" for t in TOOLS] + [f'/jobs/{j["slug"]}/' for j in jobs if not j["sample"]]
     (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{SITE}{u}</loc></url>" for u in urls) + "</urlset>")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
     page("404.html", "Not found | Funi Spani", '<h1>That job may have closed</h1><p><a href="/">See open jobs</a></p>')

@@ -13,6 +13,38 @@ const samples = [
 function el(tag, text, cls){const e=document.createElement(tag);e.textContent=text||"";if(cls)e.className=cls;return e}
 const label=p=>(p.no?"Post "+p.no+" · ":"")+p.category;
 const command=()=>/^\s*delete\s+post\s*#?\s*(\d+)\s*$/i.exec($("q").value);
+// Reactions. They stay hidden until the Apps Script answers with counts (see reactions.gs).
+const faces={like:["👍","Like"],love:["❤️","Love"],haha:["😂","Haha"],wow:["😮","Wow"]};
+let counts=null,mine={},busy=false;
+try{mine=JSON.parse(localStorage.getItem("mf-reactions"))||{}}catch(e){}
+const ask=async body=>(await fetch(API_URL,{method:"POST",body:JSON.stringify(body)})).json();
+function paint(bar){
+  const id=bar.dataset.id;
+  bar.replaceChildren(...Object.entries(faces).map(([k,[icon,word]])=>{
+    const n=(counts[id]||{})[k]||0,b=el("button",icon+(n?" "+n:""));
+    b.type="button";b.setAttribute("aria-label",word+", "+n);b.setAttribute("aria-pressed",mine[id]===k);b.title=word;
+    b.onclick=()=>react(id,k);return b}));
+}
+const repaint=id=>document.querySelectorAll(".rx").forEach(x=>{if(x.dataset.id===id)paint(x)});
+function reactBar(p){const bar=el("div","","rx");bar.dataset.id=p.id;paint(bar);return bar}
+// one reaction per notice on each device; tap it again to take it back
+async function react(id,kind){
+  if(busy)return;busy=true;
+  const old=mine[id]||"",now=old===kind?"":kind,before={...counts[id]},next={...before};
+  if(old)next[old]=Math.max(0,(next[old]||0)-1);
+  if(now)next[now]=(next[now]||0)+1;
+  counts[id]=next;mine[id]=now;repaint(id);
+  try{
+    const r=await ask({action:"react",id,add:now,remove:old});
+    if(!r.ok)throw new Error(r.error);
+    counts[id]=r.counts;
+    try{localStorage.setItem("mf-reactions",JSON.stringify(mine))}catch(e){}
+  }catch(e){counts[id]=before;mine[id]=old}
+  repaint(id);busy=false;
+}
+async function loadReactions(){
+  try{const r=await ask({action:"reactions"});if(r.ok&&r.counts){counts=r.counts;draw()}}catch(e){}
+}
 function draw(){
   const q=/^\s*delete/i.test($("q").value)?"":$("q").value.toLowerCase(), c=$("cat").value;
   const list=posts.filter(p=>(!c||p.category===c)&&["#"+p.no,p.title,p.details,p.area].join(" ").toLowerCase().includes(q));
@@ -25,6 +57,7 @@ function draw(){
     a.append(el("small",label(p)),el("h2",p.title),el("div",p.price,"price"),el("p",p.details));
     if(p.thumbs&&p.thumbs.length){const t=el("div","","thumbs");p.thumbs.forEach((src,i)=>{const m=el("img");m.src=src;m.alt="Photo "+(i+1);t.append(m)});a.append(t)}
     a.append(tear);
+    if(p.id&&counts)a.append(reactBar(p));
     if(p.id)a.append(rep);
     a.tabIndex=0;
     a.onclick=e=>{if(!e.target.closest("button,a"))openPost(p,a,Math.max(0,[...a.querySelectorAll(".thumbs img")].indexOf(e.target)))};
@@ -66,6 +99,7 @@ function openPost(p,card,start){
   const who=el("dl");
   [["Posted by",p.name],["Area",p.area]].forEach(([k,v])=>who.append(el("dt",k),el("dd",v)));
   right.append(who);
+  if(p.id&&counts)right.append(reactBar(p));
   let n=String(p.phone).replace(/\D/g,"");
   if(n){n=n.replace(/^0/,"27");const b=el("button","Show number","go");
     b.onclick=()=>{const w=el("a","WhatsApp "+p.phone,"go");w.href="https://wa.me/"+n;w.target="_blank";w.rel="noopener";b.replaceWith(w)};right.append(b)}
@@ -96,7 +130,7 @@ async function report(p){
 }
 async function load(){
   if(!API_URL){posts=samples;return draw()}
-  try{posts=await (await fetch(API_URL)).json();draw()}
+  try{posts=await (await fetch(API_URL)).json();draw();loadReactions()}
   catch{$("status").textContent="Notices could not load. Check your connection and refresh."}
 }
 $("q").oninput=$("cat").oninput=draw;

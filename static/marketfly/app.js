@@ -130,6 +130,12 @@ $("open").onclick=()=>{
 const behind=on=>document.querySelectorAll("body>header,body>main,body>footer").forEach(e=>e.inert=on);
 dlg.addEventListener("close",()=>behind(false));
 dlg.addEventListener("keydown",e=>{if(e.key==="Escape")dlg.close()});
+// trims every answer and writes the price as "R450"
+function clean(data){
+  const o=Object.fromEntries([...data].map(([k,v])=>[k,v.trim()]));
+  if(o.price)o.price="R"+o.price.replace(/^R\s*/,"");
+  return o;
+}
 form.onsubmit=async e=>{
   e.preventDefault();$("send").disabled=true;$("msg").textContent="Publishing…";
   try{
@@ -137,7 +143,7 @@ form.onsubmit=async e=>{
     if(files.length>3)throw new Error("Choose 3 photos or fewer.");
     const photos=[],thumbs=[];
     for(const f of files){photos.push(await shrink(f,900,48000));thumbs.push(await shrink(f,120,6000))}
-    const r=await (await fetch(API_URL,{method:"POST",body:JSON.stringify({token,photos,thumbs,...Object.fromEntries(new FormData(form))})})).json();
+    const r=await (await fetch(API_URL,{method:"POST",body:JSON.stringify({token,photos,thumbs,...clean(new FormData(form))})})).json();
     if(!r.ok)throw new Error(r.error);
     form.reset();$("msg").textContent="Published.";load();
   }catch(err){$("msg").textContent="Not published: "+err.message}

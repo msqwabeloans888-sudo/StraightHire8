@@ -45,20 +45,35 @@ async function react(id,kind){
 async function loadReactions(){
   try{const r=await ask({action:"reactions"});if(r.ok&&r.counts){counts=r.counts;draw()}}catch(e){}
 }
+// The card shows the small copy first, then swaps in the sharp photo once the card is near the screen.
+const sharp=new Map();
+const near=new IntersectionObserver(list=>list.forEach(async({isIntersecting,target})=>{
+  if(!isIntersecting)return;near.unobserve(target);
+  const id=target.dataset.id;
+  if(!sharp.has(id))sharp.set(id,fetch(API_URL+"?id="+id+"&n=0").then(r=>r.json()).then(r=>r.photo).catch(()=>{sharp.delete(id)}));
+  const photo=await sharp.get(id);if(photo)target.src=photo;
+}),{rootMargin:"300px"});
 function draw(){
+  near.disconnect();
   const q=/^\s*delete/i.test($("q").value)?"":$("q").value.toLowerCase(), c=$("cat").value;
   const list=posts.filter(p=>(!c||p.category===c)&&["#"+p.no,p.title,p.details,p.area].join(" ").toLowerCase().includes(q));
   $("board").replaceChildren(...list.map(p=>{
     const a=el("article","",String(p.category).split(" ")[0]);
     const tear=el("div","","tear");tear.append(el("span",p.name+", "+p.area));
+    const btns=el("div","","btns");
+    if(p.id){const rep=el("button","Report");rep.onclick=()=>report(p);btns.append(rep)}
     let n=String(p.phone).replace(/\D/g,"");
-    if(n){n=n.replace(/^0/,"27");const b=el("button","Show number");b.onclick=()=>{const w=el("a","WhatsApp "+p.phone);w.href="https://wa.me/"+n;w.target="_blank";w.rel="noopener";b.replaceWith(w)};tear.append(b)}
-    const rep=el("button","Report");rep.onclick=()=>report(p);
+    if(n){n=n.replace(/^0/,"27");const b=el("button","Show number");btns.append(b);b.onclick=()=>{const w=el("a","WhatsApp "+p.phone);w.href="https://wa.me/"+n;w.target="_blank";w.rel="noopener";b.replaceWith(w)}}
+    if(p.thumbs&&p.thumbs.length){
+      const shot=el("div","","shot"),big=el("img");big.src=p.thumbs[0];big.alt=p.title;shot.append(big);
+      if(p.id&&API_URL){big.dataset.id=p.id;near.observe(big)}
+      if(p.thumbs.length>1){const t=el("div","","thumbs");p.thumbs.forEach((src,i)=>{const m=el("img");m.src=src;m.alt="Photo "+(i+1);t.append(m)});shot.append(t)}
+      a.append(shot);
+    }
     a.append(el("small",label(p)),el("h2",p.title),el("div",p.price,"price"),el("p",p.details));
-    if(p.thumbs&&p.thumbs.length){const t=el("div","","thumbs");p.thumbs.forEach((src,i)=>{const m=el("img");m.src=src;m.alt="Photo "+(i+1);t.append(m)});a.append(t)}
     a.append(tear);
     if(p.id&&counts)a.append(reactBar(p));
-    if(p.id)a.append(rep);
+    a.append(btns);
     a.tabIndex=0;
     a.onclick=e=>{if(!e.target.closest("button,a"))openPost(p,a,Math.max(0,[...a.querySelectorAll(".thumbs img")].indexOf(e.target)))};
     a.onkeydown=e=>{if(e.key==="Enter"&&e.target===a)openPost(p,a,0)};

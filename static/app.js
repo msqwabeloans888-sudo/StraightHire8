@@ -11,26 +11,119 @@ const samples = [
  {category:"Services",title:"Example: Hair braiding",details:"Home visits on weekends.",price:"From R200",area:"Alexandra",name:"Sample",phone:""}];
 
 function el(tag, text, cls){const e=document.createElement(tag);e.textContent=text||"";if(cls)e.className=cls;return e}
+const label=p=>(p.no?"Post "+p.no+" · ":"")+p.category;
+const command=()=>/^\s*delete\s+post\s*#?\s*(\d+)\s*$/i.exec($("q").value);
+// Reactions. They stay hidden until the Apps Script answers with counts (see reactions.gs).
+const faces={like:["👍","Like"],love:["❤️","Love"],haha:["😂","Haha"],wow:["😮","Wow"],dislike:["👎","Dislike"]};
+let counts=null,mine={},busy=false;
+try{mine=JSON.parse(localStorage.getItem("mf-reactions"))||{}}catch(e){}
+const ask=async body=>(await fetch(API_URL,{method:"POST",body:JSON.stringify(body)})).json();
+function paint(bar){
+  const id=bar.dataset.id;
+  bar.replaceChildren(...Object.entries(faces).map(([k,[icon,word]])=>{
+    const n=(counts[id]||{})[k]||0,b=el("button",icon+(n?" "+n:""));
+    b.type="button";b.setAttribute("aria-label",word+", "+n);b.setAttribute("aria-pressed",mine[id]===k);b.title=word;
+    b.onclick=()=>react(id,k);return b}));
+}
+const repaint=id=>document.querySelectorAll(".rx").forEach(x=>{if(x.dataset.id===id)paint(x)});
+function reactBar(p){const bar=el("div","","rx");bar.dataset.id=p.id;paint(bar);return bar}
+// one reaction per notice on each device; tap it again to take it back
+async function react(id,kind){
+  if(busy)return;busy=true;
+  const old=mine[id]||"",now=old===kind?"":kind,before={...counts[id]},next={...before};
+  if(old)next[old]=Math.max(0,(next[old]||0)-1);
+  if(now)next[now]=(next[now]||0)+1;
+  counts[id]=next;mine[id]=now;repaint(id);
+  try{
+    const r=await ask({action:"react",id,add:now,remove:old});
+    if(!r.ok)throw new Error(r.error);
+    counts[id]=r.counts;
+    try{localStorage.setItem("mf-reactions",JSON.stringify(mine))}catch(e){}
+  }catch(e){counts[id]=before;mine[id]=old}
+  repaint(id);busy=false;
+}
+async function loadReactions(){
+  try{const r=await ask({action:"reactions"});if(r.ok&&r.counts){counts=r.counts;draw()}}catch(e){}
+}
+// The card shows the small copy first, then swaps in the sharp photo once the card is near the screen.
+const sharp=new Map();
+const near=new IntersectionObserver(list=>list.forEach(async({isIntersecting,target})=>{
+  if(!isIntersecting)return;near.unobserve(target);
+  const id=target.dataset.id;
+  if(!sharp.has(id))sharp.set(id,fetch(API_URL+"?id="+id+"&n=0").then(r=>r.json()).then(r=>r.photo).catch(()=>{sharp.delete(id)}));
+  const photo=await sharp.get(id);if(photo)target.src=photo;
+}),{rootMargin:"300px"});
 function draw(){
-  const q=$("q").value.toLowerCase(), c=$("cat").value;
-  const list=posts.filter(p=>(!c||p.category===c)&&[p.title,p.details,p.area].join(" ").toLowerCase().includes(q));
+  near.disconnect();
+  const q=/^\s*delete/i.test($("q").value)?"":$("q").value.toLowerCase(), c=$("cat").value;
+  const list=posts.filter(p=>(!c||p.category===c)&&["#"+p.no,p.title,p.details,p.area].join(" ").toLowerCase().includes(q));
   $("board").replaceChildren(...list.map(p=>{
     const a=el("article","",String(p.category).split(" ")[0]);
-    const tear=el("div","","tear");tear.append(el("span",p.name+", "+p.area));
+    const tear=el("div","","tear");tear.append(el("span",p.name+", 📍 "+p.area));
+    const btns=el("div","","btns");
+    if(p.id){const rep=el("button","Report");rep.onclick=()=>report(p);btns.append(rep)}
     let n=String(p.phone).replace(/\D/g,"");
-    if(n){n=n.replace(/^0/,"27");const b=el("button","Show number");b.onclick=()=>{const w=el("a","WhatsApp "+p.phone);w.href="https://wa.me/"+n;w.target="_blank";w.rel="noopener";b.replaceWith(w)};tear.append(b)}
-    const rep=el("button","Report");rep.onclick=()=>report(p);
-    a.append(el("small",p.category),el("h2",p.title),el("div",p.price,"price"),el("p",p.details));
-    if(p.thumbs&&p.thumbs.length){const t=el("div","","thumbs");p.thumbs.forEach((src,i)=>{const m=el("img");m.src=src;m.alt="Photo "+(i+1);m.tabIndex=0;m.onclick=()=>enlarge(p,i,src);m.onkeydown=e=>{if(e.key==="Enter")m.onclick()};t.append(m)});a.append(t)}
+    if(n){n=n.replace(/^0/,"27");const b=el("button","Show number");btns.append(b);b.onclick=()=>{const w=el("a","WhatsApp "+p.phone);w.href="https://wa.me/"+n;w.target="_blank";w.rel="noopener";b.replaceWith(w)}}
+    if(p.thumbs&&p.thumbs.length){
+      const shot=el("div","","shot"),big=el("img");big.src=p.thumbs[0];big.alt=p.title;shot.append(big);
+      if(p.id&&API_URL){big.dataset.id=p.id;near.observe(big)}
+      if(p.thumbs.length>1){const t=el("div","","thumbs");p.thumbs.forEach((src,i)=>{const m=el("img");m.src=src;m.alt="Photo "+(i+1);t.append(m)});shot.append(t)}
+      a.append(shot);
+    }
+    a.append(el("small",label(p)),el("h2",p.title),el("div",p.price,"price"),el("p",p.details));
     a.append(tear);
-    if(p.id)a.append(rep);
+    if(p.id&&counts)a.append(reactBar(p));
+    a.append(btns);
+    a.tabIndex=0;
+    a.onclick=e=>{if(!e.target.closest("button,a"))openPost(p,a,Math.max(0,[...a.querySelectorAll(".thumbs img")].indexOf(e.target)))};
+    a.onkeydown=e=>{if(e.key==="Enter"&&e.target===a)openPost(p,a,0)};
     return a}));
-  $("status").textContent=!API_URL?"Preview mode: these are example notices.":list.length?"":"No notices match. Post the first one.";
+  $("status").textContent=!API_URL?"Preview mode: these are example notices.":list.length?"":"No notices match. Fly the first one.";
 }
-async function enlarge(p,i,src){
-  $("big").src=src;$("view").showModal();
-  try{const r=await (await fetch(API_URL+"?id="+p.id+"&n="+i)).json();if(r.photo&&$("view").open)$("big").src=r.photo}catch{}
+// Tapping a notice zooms it open: picture on one side, the seller's details on the other.
+const view=$("view");let from=null;
+const still=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+function zoom(card,back){
+  if(still()||!card||!card.isConnected)return null;
+  const a=card.getBoundingClientRect(),b=view.getBoundingClientRect();
+  const small={transform:`translate(${a.left+a.width/2-b.left-b.width/2}px,${a.top+a.height/2-b.top-b.height/2}px) scale(${a.width/b.width},${a.height/b.height})`,opacity:.3};
+  const full={transform:"none",opacity:1};
+  return view.animate(back?[full,small]:[small,full],{duration:back?250:380,easing:"cubic-bezier(.2,.8,.2,1)"});
 }
+function closePost(){
+  const z=zoom(from,true),done=()=>{view.close();if(z)z.cancel()};
+  z?z.onfinish=done:done();
+}
+function openPost(p,card,start){
+  from=card;
+  const pics=p.thumbs||[],left=el("div","","pic"),right=el("div","","info");
+  const x=el("button","×","x");x.setAttribute("aria-label","Close");x.onclick=closePost;
+  if(pics.length){
+    const big=el("img","","main");big.alt=p.title;let now=0;
+    const row=el("div","","row");
+    const show=async i=>{
+      now=i;big.src=pics[i];
+      [...row.children].forEach((c,n)=>c.setAttribute("aria-current",n===i));
+      try{const r=await (await fetch(API_URL+"?id="+p.id+"&n="+i)).json();if(r.photo&&now===i)big.src=r.photo}catch{}
+    };
+    left.append(big);
+    if(pics.length>1){pics.forEach((src,i)=>{const b=el("button"),m=el("img");m.src=src;m.alt="Photo "+(i+1);b.append(m);b.onclick=()=>show(i);row.append(b)});left.append(row)}
+    show(start||0);
+  }else left.append(el("div",p.title,"nopic"));
+  right.append(el("small",label(p)),el("h2",p.title),el("div",p.price,"price"),el("p",p.details));
+  const who=el("dl");
+  [["Posted by",p.name],["Area","📍 "+p.area]].forEach(([k,v])=>who.append(el("dt",k),el("dd",v)));
+  right.append(who);
+  if(p.id&&counts)right.append(reactBar(p));
+  let n=String(p.phone).replace(/\D/g,"");
+  if(n){n=n.replace(/^0/,"27");const b=el("button","Show number","go");
+    b.onclick=()=>{const w=el("a","WhatsApp "+p.phone,"go");w.href="https://wa.me/"+n;w.target="_blank";w.rel="noopener";b.replaceWith(w)};right.append(b)}
+  if(p.id){const r=el("button","Report","rep");r.onclick=()=>report(p);right.append(r)}
+  view.replaceChildren(x,left,right);
+  view.showModal();right.scrollTop=0;zoom(card,false);
+}
+view.onclick=e=>{if(e.target===view)closePost()};
+view.oncancel=e=>{e.preventDefault();closePost()};
 // Shrinks a photo so it fits in one Sheet cell
 async function shrink(file,size,limit){
   const img=await createImageBitmap(file,{imageOrientation:"from-image"});
@@ -52,17 +145,46 @@ async function report(p){
 }
 async function load(){
   if(!API_URL){posts=samples;return draw()}
-  try{posts=await (await fetch(API_URL)).json();draw()}
+  try{posts=await (await fetch(API_URL)).json();draw();loadReactions()}
   catch{$("status").textContent="Notices could not load. Check your connection and refresh."}
 }
 $("q").oninput=$("cat").oninput=draw;
+let pending=null;
+async function removePost(no){
+  if(!confirm("Delete post "+no+"?"))return;
+  try{
+    const r=await (await fetch(API_URL,{method:"POST",body:JSON.stringify({action:"delete",no,token})})).json();
+    if(!r.ok)throw new Error(r.error);
+    $("q").value="";await load();alert("Post "+no+" deleted.");
+  }catch(err){alert("Not deleted: "+err.message)}
+}
+// The owner types "delete post 12" in the search bar and presses Enter
+$("q").onkeydown=e=>{
+  const m=command();if(e.key!=="Enter"||!m)return;
+  const no=Number(m[1]);
+  if(token)return removePost(no);
+  $("open").onclick();pending=()=>removePost(no);
+  if(!$("msg").textContent)$("msg").textContent="Sign in with the owner account to delete post "+no+".";
+};
 $("open").onclick=()=>{
-  dlg.showModal();$("msg").textContent="";
+  pending=null;
+  // Not showModal(): that would hide reCAPTCHA's picture challenge behind the form.
+  dlg.show();behind(true);$("msg").textContent="";
   if(token)return;
   if(!CLIENT_ID||!window.google){$("msg").textContent="Google sign-in is not ready. Check the setup, then refresh.";return}
-  google.accounts.id.initialize({client_id:CLIENT_ID,callback:r=>{token=r.credential;$("signin").hidden=true;form.hidden=false}});
+  google.accounts.id.initialize({client_id:CLIENT_ID,callback:r=>{token=r.credential;$("signin").hidden=true;form.hidden=false;if(pending){dlg.close();const f=pending;pending=null;f()}}});
   google.accounts.id.renderButton($("gbtn"),{theme:"outline",size:"large"});
 };
+// The page behind the form cannot be clicked or tabbed to while the form is open; Escape closes it.
+const behind=on=>document.querySelectorAll("body>header,body>main,body>footer").forEach(e=>e.inert=on);
+dlg.addEventListener("close",()=>behind(false));
+dlg.addEventListener("keydown",e=>{if(e.key==="Escape")dlg.close()});
+// trims every answer and writes the price as "R450"
+function clean(data){
+  const o=Object.fromEntries([...data].map(([k,v])=>[k,v.trim()]));
+  if(o.price)o.price="R"+o.price.replace(/^R\s*/,"");
+  return o;
+}
 form.onsubmit=async e=>{
   e.preventDefault();$("send").disabled=true;$("msg").textContent="Publishing…";
   try{
@@ -70,7 +192,7 @@ form.onsubmit=async e=>{
     if(files.length>3)throw new Error("Choose 3 photos or fewer.");
     const photos=[],thumbs=[];
     for(const f of files){photos.push(await shrink(f,900,48000));thumbs.push(await shrink(f,120,6000))}
-    const r=await (await fetch(API_URL,{method:"POST",body:JSON.stringify({token,photos,thumbs,...Object.fromEntries(new FormData(form))})})).json();
+    const r=await (await fetch(API_URL,{method:"POST",body:JSON.stringify({token,photos,thumbs,...clean(new FormData(form))})})).json();
     if(!r.ok)throw new Error(r.error);
     form.reset();$("msg").textContent="Published.";load();
   }catch(err){$("msg").textContent="Not published: "+err.message}

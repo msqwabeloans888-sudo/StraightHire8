@@ -78,14 +78,3 @@ body{padding-bottom:80px}
 .rx{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 6px}
 .rx button{padding:4px 10px;border-width:1px;border-radius:20px;background:#fff;color:#14211b;font-weight:400}
 .rx button[aria-pressed=true]{background:#ffc94a;font-weight:800;box-shadow:0 0 0 2px #14211b}
-/* cards: big picture on white, everything under it centred */
-article{text-align:center}
-article small{display:block}
-.shot{background:#fff;margin:-22px -18px 14px;padding:14px 10px 10px}
-.shot>img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain}
-.shot .thumbs{justify-content:center;margin:8px 0 0}
-.shot+small{border-top:2px dashed currentColor;padding-top:12px}
-article .tear{display:block;border:0;padding:0;margin:8px 0}
-article .rx{justify-content:center}
-.btns{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:10px;margin-top:10px}
-.btns>*{display:flex;align-items:center;justify-content:center;min-width:120px;padding:10px 14px;border:2px solid #14211b;border-radius:6px;background:#fff;color:#14211b;font-weight:800;text-decoration:none}

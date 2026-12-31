@@ -9,12 +9,12 @@
 <link rel="apple-touch-icon" href="images/icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async></script>
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 <header><div class="wrap">
 <h1><img src="images/logo.png" alt="marketfly"></h1>
-<p>Sell it, find it, offer your skills. Free to browse. Sign in with Google to post.</p>
+<p>Sell it, find it, offer your skills. Anyone can read, no account needed.</p>
 <div class="actions"><button class="go" id="open">Fly a notice</button><a class="go back" href="/">Back to <img src="images/funispani-btn.png" alt="Funi Spani" width="394" height="144"></a></div>
 </div></header>
 <main class="wrap">
@@ -43,7 +43,7 @@
 </fieldset>
 <fieldset class="step" hidden><legend>Step 3 of 3: Your contact details</legend>
 <input name="name" placeholder="Your name" maxlength="60" required>
-<input name="phone" type="tel" value="+27 " placeholder="+27 82 123 4567" aria-label="WhatsApp number" inputmode="tel" maxlength="16" pattern="\+27 ?[1-8]( ?[0-9]){8}" title="South African numbers only. Start with +27 and leave out the 0, e.g. +27 82 123 4567" required>
+<input name="phone" type="tel" placeholder="WhatsApp number" inputmode="tel" maxlength="16" pattern="(\+27 ?|0)[1-8]( ?[0-9]){8}" title="10 digits, e.g. 082 123 4567, or +27 82 123 4567" required>
 <p><small>Not allowed: weapons, medicines, alcohol, animals, adult services, loans, investments or jobs that charge a fee. Notices stay up for 30 days and may be removed if reported.<br>Privacy: we keep your email, name and number to run this board. Only your name, number and area are shown. To have a notice removed, tap Report on it.</small></p>
 <label><input type="checkbox" required> My name and number may be shown publicly and sent to the site owner.</label>
 <div id="cap"></div>
@@ -63,7 +63,7 @@
 <button type="button" id="fs-pref" aria-label="Cookie settings" title="Cookie settings" onclick="var b=document.getElementById('cookies');b.hidden=!b.hidden"><img src="images/cookie.png" alt="" width="60" height="60"></button>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}</script>
 <script src="/cookies.js"></script>
-<script src="app.js?v=9"></script>
+<script src="app.js?v=8"></script>
 <script>new ResizeObserver(()=>document.documentElement.style.setProperty("--head",document.querySelector("header").offsetHeight+"px")).observe(document.querySelector("header"))</script>
 <script src="steps.js?v=3"></script>
 </body>

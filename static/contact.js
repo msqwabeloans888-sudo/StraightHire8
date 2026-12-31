@@ -15,8 +15,22 @@ if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
 for(let i=0;i<60;i++){const c=document.createElement("i");c.className="confetti";
 const a=Math.random()*6.283,r=70+Math.random()*130;c.style.cssText=`--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r}px;background:${["#ffc94a","#0b5d41","#35c27a","#fff"][i%4]}`;
 d.append(c);setTimeout(()=>c.remove(),1500)}}
+// Strict checks. The Google script checks the same things again.
+const el=f.elements;
+for(const n of ["name","email","phone","topic","message"])el[n].required=true;
+el.phone.parentNode.firstChild.textContent="Phone";el.phone.placeholder="082 123 4567";
+const first=new Option("Choose one","",true,true);first.disabled=true;first.defaultSelected=true;el.topic.prepend(first);
+const rules={
+name:v=>/^(?=(?:.*\p{L}){2})[\p{L}\p{M}' .-]+$/u.test(v)?"":"Please enter your name, using letters only.",
+email:v=>/^[a-z0-9_%+-]+(\.[a-z0-9_%+-]+)*@([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i.test(v)?"":"Please enter a full email address, for example name@gmail.com.",
+phone:v=>/^(\+27|0)[1-8]\d{8}$/.test(v.replace(/[ ()-]/g,""))?"":"Please enter a 10-digit phone number, for example 082 123 4567.",
+message:v=>v.length>=10?"":"Please write at least 10 characters."};
+for(const n in rules)el[n].addEventListener("input",()=>el[n].setCustomValidity(""));
+
 f.addEventListener("submit",async e=>{
 e.preventDefault();
+for(const n in rules){el[n].value=el[n].value.trim();el[n].setCustomValidity(rules[n](el[n].value))}
+if(!f.reportValidity())return;
 b.disabled=true;b.textContent="Sending...";m.textContent="";
 const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),30000);
 try{

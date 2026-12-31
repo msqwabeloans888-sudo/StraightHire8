@@ -14,7 +14,7 @@ function el(tag, text, cls){const e=document.createElement(tag);e.textContent=te
 const label=p=>(p.no?"Post "+p.no+" · ":"")+p.category;
 const command=()=>/^\s*delete\s+post\s*#?\s*(\d+)\s*$/i.exec($("q").value);
 // Reactions. They stay hidden until the Apps Script answers with counts (see reactions.gs).
-const faces={like:["👍","Like"],love:["❤️","Love"],haha:["😂","Haha"],wow:["😮","Wow"]};
+const faces={like:["👍","Like"],love:["❤️","Love"],haha:["😂","Haha"],wow:["😮","Wow"],dislike:["👎","Dislike"]};
 let counts=null,mine={},busy=false;
 try{mine=JSON.parse(localStorage.getItem("mf-reactions"))||{}}catch(e){}
 const ask=async body=>(await fetch(API_URL,{method:"POST",body:JSON.stringify(body)})).json();
@@ -59,7 +59,7 @@ function draw(){
   const list=posts.filter(p=>(!c||p.category===c)&&["#"+p.no,p.title,p.details,p.area].join(" ").toLowerCase().includes(q));
   $("board").replaceChildren(...list.map(p=>{
     const a=el("article","",String(p.category).split(" ")[0]);
-    const tear=el("div","","tear");tear.append(el("span",p.name+", "+p.area));
+    const tear=el("div","","tear");tear.append(el("span",p.name+", 📍 "+p.area));
     const btns=el("div","","btns");
     if(p.id){const rep=el("button","Report");rep.onclick=()=>report(p);btns.append(rep)}
     let n=String(p.phone).replace(/\D/g,"");
@@ -112,7 +112,7 @@ function openPost(p,card,start){
   }else left.append(el("div",p.title,"nopic"));
   right.append(el("small",label(p)),el("h2",p.title),el("div",p.price,"price"),el("p",p.details));
   const who=el("dl");
-  [["Posted by",p.name],["Area",p.area]].forEach(([k,v])=>who.append(el("dt",k),el("dd",v)));
+  [["Posted by",p.name],["Area","📍 "+p.area]].forEach(([k,v])=>who.append(el("dt",k),el("dd",v)));
   right.append(who);
   if(p.id&&counts)right.append(reactBar(p));
   let n=String(p.phone).replace(/\D/g,"");

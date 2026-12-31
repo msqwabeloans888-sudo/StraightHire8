@@ -14,7 +14,7 @@ CONTACT_PHONE = "061 441 9809"
 CONTACT_ADDRESS = "Sontonga Street, Ekurhuleni, South Africa"
 CONTACT_WHATSAPP = ""  # international format, digits only, e.g. 27821234567
 # Paste your Google Apps Script web app link (ends in /exec) between the quotes. The contact form shows once this is filled in.
-CONTACT_FORM_URL = ""
+CONTACT_FORM_URL = "https://script.google.com/macros/s/AKfycbzB0sbh9wY9elLBy76TyN1gTuOIH87vX6iB955lin6WTT-r6biP-UavGoPy0dLNsxZK/exec"
 
 GTM_ID = "GTM-52H4XW4N"
 GTM_HEAD = """<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}

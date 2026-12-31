@@ -13,6 +13,8 @@ CONTACT_EMAIL = "info@funispani.co.za"
 CONTACT_PHONE = "061 441 9809"
 CONTACT_ADDRESS = "Sontonga Street, Ekurhuleni, South Africa"
 CONTACT_WHATSAPP = ""  # international format, digits only, e.g. 27821234567
+# Paste your Google Apps Script web app link (ends in /exec) between the quotes. The contact form shows once this is filled in.
+CONTACT_FORM_URL = ""
 
 GTM_ID = "GTM-52H4XW4N"
 GTM_HEAD = """<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
@@ -199,6 +201,20 @@ def tool_pages():
 {scripts}{CAPTCHA}<script src="/tools.js"></script>''', info)
     page("tools/index.html", "Free tools | Funi Spani", f'<div class="center"><p><a href="/">&larr; Back home</a></p><h1>Free tools</h1><a class="btn tool" href="/tools/cv-maker/">CV maker</a><a class="btn tool" href="/tools/photo-editor/">Photo editor</a>{cards}</div>')
 
+def contact_form():
+    if not CONTACT_FORM_URL: return ""
+    return f"""<h2>Send us a message</h2>
+<form id="cform" action="{e(CONTACT_FORM_URL)}" method="post" style="text-align:left;max-width:520px;margin:0 auto">
+<label>Your name<input name="name" required maxlength="80" autocomplete="name"></label>
+<label>Your email<input name="email" type="email" required maxlength="120" autocomplete="email"></label>
+<label>Phone (optional)<input name="phone" type="tel" maxlength="30" autocomplete="tel"></label>
+<label>What is it about?<select name="topic"><option>General question</option><option>Report an advert</option><option>Advertising</option><option>Privacy</option></select></label>
+<label>Message<textarea name="message" rows="6" required maxlength="3000"></textarea></label>
+<input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+<button type="submit" class="btn">Send</button>
+<p id="cmsg" role="status" style="text-align:center;font-weight:700"></p></form>
+<script src="/contact.js"></script>"""
+
 def info_pages():
     cookies = "We use Google Tag Manager to load Google and other measurement tools. These may set cookies and collect your IP address, device details and pages visited. You can block or delete cookies in your browser."
     if RECAPTCHA_SITE_KEY:
@@ -216,15 +232,15 @@ def info_pages():
     if CONTACT_ADDRESS: ways += f"<p>Address: {e(CONTACT_ADDRESS)}</p>"
     add("contact", "Contact us", "Contact Funi Spani about a job advert, advertising or your privacy.", (ways or "<p>Our contact details are coming soon.</p>") + """
 <p>Contact us to report a suspicious or incorrect advert, to advertise, or with a privacy question.</p>
-<p>We cannot tell you the status of an application. Ask the employer named in the advert.</p>""")
+<p>We cannot tell you the status of an application. Ask the employer named in the advert.</p>""" + contact_form())
     add("privacy", "Privacy policy", "How Funi Spani handles your information.", f"""
-<p>Last updated: 27 December 2026. Funi Spani, Ekurhuleni, South Africa, runs this website.</p>
-<h2>What we collect</h2><p>There are no accounts or sign-up forms. {cookies} Our hosting company may log technical details such as your IP address, browser and pages visited, to run and protect the site.</p>
+<p>Last updated: 31 December 2026. Funi Spani, Ekurhuleni, South Africa, runs this website.</p>
+<h2>What we collect</h2><p>There are no accounts. {cookies} Our hosting company may log technical details such as your IP address, browser and pages visited, to run and protect the site.</p>
 <h2>Job applications</h2><p>Applications go from your own email to the employer. We do not receive them. The employer decides how your information is used.</p>
 <h2>Free tools</h2><p>The CV maker keeps what you type in your browser storage on your device. Use Clear my CV to remove it, especially on a shared computer.</p><p>Your files are processed on your own device and are not uploaded to us. The tools download software from cdnjs and jsDelivr, and the background remover downloads its AI model from Hugging Face. These services can see your IP address. If you add a file by URL, your browser contacts that website.</p>
 <h2>Adverts and links</h2><p>Adverts and links open other websites, Gmail or WhatsApp. Their own privacy policies apply. If we add an advertising service that uses cookies, we will update this page first.</p>
 <h2>Cookie notice</h2><p>We use Google Tag Manager to count visits. Google can receive your IP address and device details. Google's tags are told not to use cookies unless you press Got it. Your choice is saved in your browser, and you can change it with Cookie settings at the bottom of any page.</p>
-<h2>If you contact us</h2><p>We use your message and contact details only to reply and deal with your request.</p>
+<h2>If you contact us</h2><p>We use your message and contact details only to reply and deal with your request. The contact form sends what you type (name, email, phone if given and message) to us by email using Google Apps Script, so Google processes it.</p>
 <h2>Your rights</h2><p>Under the Protection of Personal Information Act (POPIA) you may ask what information we hold about you, and ask us to correct or delete it. Use our <a href="/contact/">contact page</a>. You may also complain to the <a href="https://inforegulator.org.za/complaints/">Information Regulator</a>.</p>""")
     add("terms", "Terms of service", "The rules for using Funi Spani.", """
 <p>Last updated: 26 December 2026. By using this website you accept these terms.</p>

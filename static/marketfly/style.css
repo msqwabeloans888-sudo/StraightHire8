@@ -63,3 +63,5 @@ article{cursor:pointer}
 [hidden]{display:none!important}
 .step{border:0;margin:0;padding:0;min-width:0;display:grid;gap:10px}.step legend{font-weight:800;margin-bottom:10px;padding:0}
 .stepnav{display:flex;gap:10px}.stepnav button{flex:1}
+/* the notice form: centred over a dimmed page, below reCAPTCHA's challenge */
+#dlg{position:fixed;inset:0;margin:auto;height:fit-content;max-height:90vh;max-height:90dvh;overflow:auto;z-index:100;box-shadow:0 0 0 100vmax #14211bbb}

@@ -119,12 +119,17 @@ $("q").onkeydown=e=>{
 };
 $("open").onclick=()=>{
   pending=null;
-  dlg.showModal();$("msg").textContent="";
+  // Not showModal(): that would hide reCAPTCHA's picture challenge behind the form.
+  dlg.show();behind(true);$("msg").textContent="";
   if(token)return;
   if(!CLIENT_ID||!window.google){$("msg").textContent="Google sign-in is not ready. Check the setup, then refresh.";return}
   google.accounts.id.initialize({client_id:CLIENT_ID,callback:r=>{token=r.credential;$("signin").hidden=true;form.hidden=false;if(pending){dlg.close();const f=pending;pending=null;f()}}});
   google.accounts.id.renderButton($("gbtn"),{theme:"outline",size:"large"});
 };
+// The page behind the form cannot be clicked or tabbed to while the form is open; Escape closes it.
+const behind=on=>document.querySelectorAll("body>header,body>main,body>footer").forEach(e=>e.inert=on);
+dlg.addEventListener("close",()=>behind(false));
+dlg.addEventListener("keydown",e=>{if(e.key==="Escape")dlg.close()});
 form.onsubmit=async e=>{
   e.preventDefault();$("send").disabled=true;$("msg").textContent="Publishing…";
   try{

@@ -89,3 +89,5 @@ body{padding-bottom:80px}
 #thanks .tick{width:58px;height:58px;margin:0 auto 10px;border-radius:50%;background:#0b5d41;color:#fff;font-size:2rem;line-height:58px}
 .confetti{position:absolute;z-index:-1;left:50%;top:54px;width:7px;height:10px;animation:pop 1.4s ease-out forwards;pointer-events:none}
 @keyframes pop{to{transform:translate(var(--x),var(--y)) rotate(400deg);opacity:0}}
+/* available / sold */
+.avail{padding:8px 14px;border-width:1px;background:#fff;color:#14211b}

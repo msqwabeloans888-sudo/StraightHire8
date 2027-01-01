@@ -61,6 +61,7 @@ function draw(){
     const a=el("article","",String(p.category).split(" ")[0]);
     const tear=el("div","","tear");tear.append(el("span",p.name+", 📍 "+p.area));
     const btns=el("div","","btns");
+    if(p.id)btns.append(availButton(p));
     if(p.id){const rep=el("button","Report");rep.onclick=()=>report(p);btns.append(rep)}
     let n=String(p.phone).replace(/\D/g,"");
     if(n){n=n.replace(/^0/,"27");const b=el("button","Show number");btns.append(b);b.onclick=()=>{const w=el("a","WhatsApp "+p.phone);w.href="https://wa.me/"+n;w.target="_blank";w.rel="noopener";b.replaceWith(w)}}
@@ -79,6 +80,26 @@ function draw(){
     a.onkeydown=e=>{if(e.key==="Enter"&&e.target===a)openPost(p,a,0)};
     return a}));
   $("status").textContent=!API_URL?"Preview mode: these are example notices.":list.length?"":"No notices match. Fly the first one.";
+}
+// Everyone sees Available or Sold; the script lets only the poster change it
+function availButton(p){
+  const b=el("button",p.sold?"❌ Sold":"✅ Available","avail");b.type="button";
+  b.onclick=()=>{
+    const go=()=>setSold(p,!p.sold);
+    if(view.open)view.close();
+    if(token)return go();
+    $("open").onclick();pending=go;
+    if(!$("msg").textContent)$("msg").textContent="Only the person who posted this can change it. Sign in with that account.";
+  };
+  return b;
+}
+async function setSold(p,sold){
+  if(!confirm(sold?"Mark this notice as sold?":"Mark this notice as available again?"))return;
+  try{
+    const r=await ask({action:"sold",id:p.id,sold,token});
+    if(!r.ok)throw new Error(r.error);
+    await load();
+  }catch(err){alert("Not changed: "+err.message)}
 }
 // Tapping a notice zooms it open: picture on one side, the seller's details on the other.
 const view=$("view");let from=null;
@@ -114,6 +135,7 @@ function openPost(p,card,start){
   const who=el("dl");
   [["Posted by",p.name],["Area","📍 "+p.area]].forEach(([k,v])=>who.append(el("dt",k),el("dd",v)));
   right.append(who);
+  if(p.id)right.append(availButton(p));
   if(p.id&&counts)right.append(reactBar(p));
   let n=String(p.phone).replace(/\D/g,"");
   if(n){n=n.replace(/^0/,"27");const b=el("button","Show number","go");

@@ -185,6 +185,17 @@ function clean(data){
   if(o.price)o.price="R"+o.price.replace(/^R\s*/,"");
   return o;
 }
+// Thank-you window with confetti, like the one on the Funi Spani contact form
+function thanks(){
+  const d=el("dialog");d.id="thanks";
+  const ok=el("button","OK","go");ok.type="button";ok.onclick=()=>d.close();
+  d.append(el("div","✓","tick"),el("h2","Thank you!"),el("p","We’ve received your notice. It will appear once we have approved it."),ok);
+  d.onclose=()=>d.remove();document.body.append(d);d.showModal();
+  if(still())return;
+  for(let i=0;i<60;i++){const c=el("i","","confetti"),a=Math.random()*6.283,r=70+Math.random()*130;
+    c.style.cssText=`--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r}px;background:${["#ffc94a","#0b5d41","#35c27a","#fff"][i%4]}`;
+    d.append(c);setTimeout(()=>c.remove(),1500)}
+}
 form.onsubmit=async e=>{
   e.preventDefault();$("send").disabled=true;$("msg").textContent="Publishing…";
   try{
@@ -194,7 +205,7 @@ form.onsubmit=async e=>{
     for(const f of files){photos.push(await shrink(f,900,48000));thumbs.push(await shrink(f,120,6000))}
     const r=await (await fetch(API_URL,{method:"POST",body:JSON.stringify({token,photos,thumbs,...clean(new FormData(form))})})).json();
     if(!r.ok)throw new Error(r.error);
-    form.reset();$("msg").textContent="Sent. Your notice will appear once we have approved it.";load();
+    form.reset();$("msg").textContent="";dlg.close();thanks();load();
   }catch(err){$("msg").textContent="Not published: "+err.message}
   $("send").disabled=false;
 };

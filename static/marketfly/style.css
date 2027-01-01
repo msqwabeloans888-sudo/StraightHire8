@@ -78,3 +78,14 @@ body{padding-bottom:80px}
 .rx{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 6px}
 .rx button{padding:4px 10px;border-width:1px;border-radius:20px;background:#fff;color:#14211b;font-weight:400}
 .rx button[aria-pressed=true]{background:#ffc94a;font-weight:800;box-shadow:0 0 0 2px #14211b}
+/* even rows of notices, with every photo kept inside its card */
+#board{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:28px 22px}
+#board article{display:flex;flex-direction:column;margin:0;rotate:none;min-width:0}
+.shot>img{display:block;width:100%;height:220px;object-fit:contain;background:#fff;border-radius:6px}
+#board .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:10px}
+/* thank-you window after sending a notice */
+#thanks{width:min(320px,86vw);overflow:visible;border:0;border-top:8px solid #ffc94a;border-radius:18px;padding:24px 20px;background:#fff;color:#14211b;text-align:center;box-shadow:0 20px 50px #0006}
+#thanks::backdrop{background:#08402dcc}
+#thanks .tick{width:58px;height:58px;margin:0 auto 10px;border-radius:50%;background:#0b5d41;color:#fff;font-size:2rem;line-height:58px}
+.confetti{position:absolute;z-index:-1;left:50%;top:54px;width:7px;height:10px;animation:pop 1.4s ease-out forwards;pointer-events:none}
+@keyframes pop{to{transform:translate(var(--x),var(--y)) rotate(400deg);opacity:0}}

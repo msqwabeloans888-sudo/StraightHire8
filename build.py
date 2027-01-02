@@ -349,7 +349,7 @@ def main():
 <h2>Your privacy</h2><p>The free tools run on your phone or computer. We do not receive or store your files. Applications go from your email straight to the employer.</p></div>""")
     tool_pages()
     info_pages()
-    urls = ["/about/", "/contact/", "/privacy/", "/terms/", "/", "/safety/", "/tools/", "/tools/photo-editor/", "/tools/cv-maker/"] + tips_pages() + [f"/tools/{t[0]}/" for t in TOOLS] + [f'/jobs/{j["slug"]}/' for j in jobs if not j["sample"]]
+    urls = ["/marketfly/", "/about/", "/contact/", "/privacy/", "/terms/", "/", "/safety/", "/tools/", "/tools/photo-editor/", "/tools/cv-maker/"] + tips_pages() + [f"/tools/{t[0]}/" for t in TOOLS] + [f'/jobs/{j["slug"]}/' for j in jobs if not j["sample"]]
     (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{SITE}{u}</loc></url>" for u in urls) + "</urlset>")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
     page("404.html", "Not found | Funi Spani", '<h1>That job may have closed</h1><p><a href="/">See open jobs</a></p>')

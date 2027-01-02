@@ -46,6 +46,7 @@ def page(path, title, body, desc="Find jobs and apply yourself. Free, no login."
         head += f'<link rel="canonical" href="{url}"><meta property="og:type" content="website"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}/icon-512.png?v=2">'
     doc = f"""<!doctype html><html lang="en-ZA"><head>
 {GTM_HEAD}
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4825729543923032" crossorigin="anonymous"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}">

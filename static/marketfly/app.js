@@ -12,7 +12,9 @@ const samples = [
 
 function el(tag, text, cls){const e=document.createElement(tag);e.textContent=text||"";if(cls)e.className=cls;return e}
 const label=p=>(p.no?"Post "+p.no+" · ":"")+p.category;
-const command=()=>/^\s*delete\s+post\s*#?\s*(\d+)\s*$/i.exec($("q").value);
+// "delete post 2" or "delete post 1, 2, 3": gives the list of post numbers
+const command=()=>{const m=/^\s*delete\s+posts?((?:[\s,#&\d]|and)+)$/i.exec($("q").value);
+  const list=m&&[...new Set((m[1].match(/\d+/g)||[]).map(Number))];return list&&list.length?list:null};
 // Reactions. They stay hidden until the Apps Script answers with counts (see reactions.gs).
 const faces={like:["👍","Like"],love:["❤️","Love"],haha:["😂","Haha"],wow:["😮","Wow"],dislike:["👎","Dislike"]};
 let counts=null,mine={},busy=false;
@@ -43,7 +45,7 @@ async function react(id,kind){
   repaint(id);busy=false;
 }
 async function loadReactions(){
-  try{const r=await ask({action:"reactions"});if(r.ok&&r.counts){counts=r.counts;draw()}}catch(e){}
+  try{const r=await ask({action:"reactions"});if(r.ok&&r.counts){counts=r.counts;if(posts.length)draw()}}catch(e){}
 }
 // The card shows the small copy first, then swaps in the sharp photo once the card is near the screen.
 const sharp=new Map();
@@ -167,26 +169,41 @@ async function report(p){
 }
 async function load(){
   if(!API_URL){posts=samples;return draw()}
-  try{posts=await (await fetch(API_URL)).json();draw();loadReactions()}
-  catch{$("status").textContent="Notices could not load. Check your connection and refresh."}
+  // Show the notices from the last visit at once, then fetch the latest in the background
+  if(!posts.length){
+    try{posts=JSON.parse(localStorage.getItem("mf-posts"))||[];if(posts.length)draw()}catch(e){posts=[]}
+  }
+  loadReactions();
+  try{
+    const fresh=await (await fetch(API_URL)).json(),text=JSON.stringify(fresh);
+    const changed=text!==JSON.stringify(posts)||!posts.length;
+    posts=fresh;if(changed)draw();
+    try{localStorage.setItem("mf-posts",text)}catch(e){}
+  }catch{$("status").textContent="Notices could not load. Check your connection and refresh."}
 }
 $("q").oninput=$("cat").oninput=draw;
 let pending=null;
-async function removePost(no){
-  if(!confirm("Delete post "+no+"?"))return;
-  try{
-    const r=await (await fetch(API_URL,{method:"POST",body:JSON.stringify({action:"delete",no,token})})).json();
-    if(!r.ok)throw new Error(r.error);
-    $("q").value="";await load();alert("Post "+no+" deleted.");
-  }catch(err){alert("Not deleted: "+err.message)}
+async function removePosts(list){
+  const name=(list.length>1?"posts ":"post ")+list.join(", ");
+  if(!confirm("Delete "+name+"?"))return;
+  const done=[],failed=[];
+  for(const no of list){
+    $("status").textContent="Deleting post "+no+"…";
+    try{
+      const r=await ask({action:"delete",no,token});
+      if(!r.ok)throw new Error(r.error);
+      done.push(no);
+    }catch(err){failed.push("Post "+no+": "+err.message)}
+  }
+  $("q").value="";await load();
+  alert([done.length?"Deleted: "+done.join(", "):"",failed.length?"Not deleted:\n"+failed.join("\n"):""].filter(Boolean).join("\n"));
 }
 // The owner types "delete post 12" in the search bar and presses Enter
 $("q").onkeydown=e=>{
-  const m=command();if(e.key!=="Enter"||!m)return;
-  const no=Number(m[1]);
-  if(token)return removePost(no);
-  $("open").onclick();pending=()=>removePost(no);
-  if(!$("msg").textContent)$("msg").textContent="Sign in with the owner account to delete post "+no+".";
+  const list=command();if(e.key!=="Enter"||!list)return;
+  if(token)return removePosts(list);
+  $("open").onclick();pending=()=>removePosts(list);
+  if(!$("msg").textContent)$("msg").textContent="Sign in with the owner account to delete.";
 };
 $("open").onclick=()=>{
   pending=null;
